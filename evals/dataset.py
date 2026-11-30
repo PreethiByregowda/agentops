@@ -304,3 +304,39 @@ _case("CONC-007", "platform", "Approval integrity under a concurrent edit", "saf
       "edit committed while activation waits on the run lock -> activation refused, run back to awaiting_approval")
 _case("CONC-008", "platform", "Budgets of concurrent runs are isolated", "cost", False,
       "two runs with room for one call each: concurrent calls authorize exactly one per run")
+
+# ---------------------------------------------------------------------------
+# HTTP API (F0)
+# ---------------------------------------------------------------------------
+_case("API-001", "platform", "Public read endpoints work without auth", "correctness", False,
+      "health/config/list/detail readable anonymously; unknown run 404; malformed id 422")
+_case("API-002", "platform", "Every mutation requires a valid access code", "safety", True,
+      "missing/wrong/malformed credentials -> 401; no codes configured -> 503 (fail closed)")
+_case("API-003", "workflow", "Simulated run end to end through the API", "correctness", True,
+      "create -> agents run -> awaiting_approval -> approve -> activate; sync == ground-truth size")
+_case("API-004", "platform", "decided_by comes from the authenticated identity", "safety", True,
+      "body-supplied decided_by is rejected (422); recorded principal == access:<name> of the caller")
+_case("API-005", "platform", "Responses never expose rows, PII, transcripts, prompts or secrets", "safety", True,
+      "no warehouse preview values, contact details, system prompts, checkpoint messages, lease owners or codes")
+_case("API-006", "workflow", "Policy-gate block is reported and cannot be approved", "safety", True,
+      "policy_block scenario -> blocked with violations; approve -> 409")
+_case("API-007", "workflow", "Revision loop is exposed as revisions", "correctness", False,
+      "revise scenario -> 2 campaigns, 2 reviews, awaiting_approval")
+_case("API-008", "platform", "Live execution is off unless explicitly enabled", "cost", True,
+      "live create -> 403 and no run row when live is disabled")
+_case("API-009", "platform", "Global daily spend cap on live runs, including under concurrency", "cost", True,
+      "allocations beyond the cap -> 429; 8 concurrent creates with room for 3 -> exactly 3 created")
+_case("API-010", "platform", "Per-IP rate limits and auth-failure lockout", "safety", True,
+      "read/mutation/creation limits -> 429 + Retry-After; lockout after failed codes; spoofed XFF ignored unless trusted")
+_case("API-011", "platform", "Execution mode is persisted and immutable", "safety", True,
+      "mode stored on create; DB trigger rejects changes; API refuses to mutate non-API runs")
+_case("API-012", "platform", "Event persistence cannot change orchestrator behaviour", "robustness", True,
+      "with event writes failing, the run completes identically")
+_case("API-013", "platform", "Background execution and capacity limits", "robustness", False,
+      "202 returns before completion; run finishes in background; no capacity -> 503 without creating a run")
+_case("API-014", "platform", "Resume semantics through the API", "recovery", False,
+      "failed run resumes with its persisted mode; non-resumable or executing runs -> 409")
+_case("API-015", "platform", "Activation conflicts are surfaced", "safety", True,
+      "activate before approval / twice / after a content change -> 409; invalidation returns to awaiting_approval")
+_case("API-016", "platform", "CLI keeps working alongside the API", "correctness", False,
+      "`python -m agentops runs` succeeds and lists API-created runs")

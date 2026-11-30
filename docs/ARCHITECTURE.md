@@ -36,6 +36,7 @@ A failed validation goes back to the agent as an `is_error` tool result, and the
 | `agentops/tools.py` | Tool registry, SQL lexer + static policy, the hardened `agent_query` boundary, output validators, policy checks |
 | `agentops/orchestrator.py` | Stage sequencing, resume, execution leases with fencing, policy gate, approvals, activation |
 | `agentops/db.py` | Per-thread connections for two trust levels: platform role and `agent_readonly` |
+| `agentops/api/` | FastAPI layer over the orchestrator: auth, rate limits, daily live cap, execution modes, persisted events, allowlisted responses (see [API.md](API.md)) |
 | `evals/` | Dataset, scripted model, graders, report + regression gate (see [EVALS.md](EVALS.md)) |
 
 Single dependency: **Postgres** holds the platform's state, the trace tables and the (synthetic) warehouse.
@@ -45,12 +46,13 @@ There's no queue, cache or separate tracing backend. Row locks, advisory locks a
 
 | Table | Purpose |
 |---|---|
-| `runs` | Run state (stage outputs as JSONB), status, budget, **lease** (`lease_owner`, `lease_expires_at`) |
+| `runs` | Run state (stage outputs as JSONB), status, budget, **lease** (`lease_owner`, `lease_expires_at`), immutable `execution_mode` (live / simulated; NULL = created outside the API), `created_by` |
 | `agent_checkpoints` | Append-only transcript per agent turn (`UNIQUE (run_id, agent, turn)`) |
 | `llm_calls` | One row per **billed response**: tokens, cost, served model, `attempts` |
 | `llm_attempts` | One row per **HTTP attempt**: failure category, status, retry delay, outcome |
 | `budget_reservations` | Budget ledger: reserved → settled / released / unknown, overrun flag |
 | `tool_calls` | Every tool call, including guardrail denials (`denied_by`) |
+| `run_events` | Narrative events (orchestrator `emit()` stream + API actions) |
 | `approvals` | Human decisions with the content hash they apply to |
 | `audience_members`, `syncs` | Destination membership and per-activation diffs |
 

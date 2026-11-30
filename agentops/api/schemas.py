@@ -1,0 +1,224 @@
+"""Request/response schemas. Every model is an explicit allowlist (extra="forbid"):
+a field reaches a client only if it is declared here.
+
+Never exposed: checkpoint transcripts, prompts/system text, warehouse rows (incl. masked
+previews), lease owners, access codes or hashes, API keys, raw reservation rows.
+"""
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+Mode = Literal["live", "simulated", "unknown"]
+Scenario = Literal["approve", "policy_block", "revise"]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# ---------------------------------------------------------------------------
+# Requests
+# ---------------------------------------------------------------------------
+class CreateRunRequest(Strict):
+    mode: Literal["live", "simulated"]
+    goal: str | None = Field(default=None, max_length=2000)
+    scenario: Scenario | None = None
+
+    @field_validator("goal")
+    @classmethod
+    def _strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+    @model_validator(mode="after")
+    def _combination(self):
+        if self.mode == "live":
+            if not self.goal:
+                raise ValueError("live runs need a non-empty goal")
+            if self.scenario is not None:
+                raise ValueError("scenario applies to simulated runs only")
+        else:
+            if self.goal:
+                raise ValueError("simulated runs use the fixed demo goal; omit `goal`")
+        return self
+
+
+class DecisionRequest(Strict):
+    note: str | None = Field(default=None, max_length=500)
+
+
+# ---------------------------------------------------------------------------
+# Responses
+# ---------------------------------------------------------------------------
+class CreatedRun(Strict):
+    run_id: str
+    execution_mode: Literal["live", "simulated"]
+    status: str
+
+
+class RunSummary(Strict):
+    run_id: str
+    goal: str
+    status: str
+    stage: str | None
+    execution_mode: Mode
+    simulated: bool
+    created_at: datetime
+    updated_at: datetime
+    billed_usd: float
+
+
+class Plan(Strict):
+    objective: str
+    audience_brief: str
+    success_metric: str
+    channels: list[str]
+    constraints: list[str]
+
+
+class Audience(Strict):
+    name: str
+    sql: str
+    rationale: str
+    size: int
+
+
+class Variant(Strict):
+    name: str
+    body: str
+
+
+class Campaign(Strict):
+    revision: int
+    channel: str
+    subject: str
+    variants: list[Variant]
+    send_window: str
+    rationale: str
+
+
+class Review(Strict):
+    revision: int
+    decision: str
+    issues: list[str]
+    summary: str
+
+
+class PolicyChecks(Strict):
+    audience_size: int
+    members_without_marketing_opt_in: int
+    members_who_unsubscribed: int
+    pii_detected_in_copy: bool
+    violations: list[str]
+
+
+class Approval(Strict):
+    decision: str
+    decided_by: str
+    note: str | None
+    decided_at: datetime
+    content_hash_prefix: str
+    matches_current_content: bool
+
+
+class Sync(Strict):
+    destination: str
+    audience_name: str
+    added: int
+    removed: int
+    unchanged: int
+    status: str
+    synced_at: datetime
+
+
+class RunDetail(Strict):
+    run_id: str
+    goal: str
+    status: str
+    stage: str | None
+    error: str | None
+    execution_mode: Mode
+    simulated: bool
+    scenario: Scenario | None
+    created_by: str | None
+    created_at: datetime
+    updated_at: datetime
+    executing: bool
+    budget_usd: float
+    committed_usd: float
+    billed_usd: float
+    plan: Plan | None
+    audience: Audience | None
+    campaigns: list[Campaign]
+    reviews: list[Review]
+    policy: PolicyChecks | None
+    approval: Approval | None
+    sync: Sync | None
+
+
+class TimelineItem(Strict):
+    id: str
+    at: datetime
+    type: Literal["event", "llm_call", "tool_call", "retry"]
+    agent: str
+    summary: str
+    status: Literal["ok", "error", "denied", "info"] = "info"
+    # llm_call
+    model: str | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cost_usd: float | None = None
+    latency_ms: int | None = None
+    attempts: int | None = None
+    # tool_call
+    tool: str | None = None
+    sql: str | None = None
+    detail: dict | None = None   # sanitized per tool (aggregates/metadata only)
+    denied_by: str | None = None
+    # retry
+    failure_category: str | None = None
+    http_status: int | None = None
+    retry_delay_ms: int | None = None
+
+
+class Timeline(Strict):
+    run_id: str
+    execution_mode: Mode
+    items: list[TimelineItem]
+
+
+class AgentCost(Strict):
+    agent: str
+    llm_calls: int
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    latency_ms: int
+
+
+class Costs(Strict):
+    run_id: str
+    # billed = real API usage; synthetic = simulated run (scripted token counts); unknown = run not created via the API
+    cost_basis: Literal["billed", "synthetic", "unknown"]
+    budget_usd: float
+    committed_usd: float
+    billed_usd: float
+    possibly_billed_usd: float
+    open_reservations_usd: float
+    overruns: int
+    failed_attempts_by_category: dict[str, int]
+    by_agent: list[AgentCost]
+
+
+class PublicConfig(Strict):
+    live_enabled: bool
+    auth_configured: bool
+    run_budget_usd: float
+    daily_live_cap_usd: float
+    daily_live_allocated_usd: float
+    demo_goal: str
+    scenarios: dict[str, str]
+
+
+class WhoAmI(Strict):
+    principal: str

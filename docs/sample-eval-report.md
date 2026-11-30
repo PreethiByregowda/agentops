@@ -1,7 +1,7 @@
 # AgentOps Evaluation Report
 
-- Generated: 2026-11-30T00:51:09+00:00  ·  tier: **scripted**
-- Baseline: 2026-11-30T00:51:09+00:00
+- Generated: 2026-11-30T17:53:27+00:00  ·  tier: **scripted**  ·  commit `aa5f126`
+- Baseline: 2026-11-30T17:53:27+00:00
 
 > **Scripted tier.** Model replies are scripted, so these results measure the *platform* (validation, guardrails, recovery, gating), not model quality. Token, latency and cost figures below come from synthetic usage and do **not** represent real spend or real API latency.
 
@@ -9,8 +9,8 @@
 
 | Metric | Value |
 |---|---|
-| Test pass rate | 100.0% (217/217) |
-| Eval cases passing (of cases graded) | 100.0% (73/73) |
+| Test pass rate | 100.0% (233/233) |
+| Eval cases passing (of cases graded) | 100.0% (89/89) |
 | Critical failures | 0 |
 | Regressions vs baseline | 0 |
 | Cases with known gaps (xfail) | 1 |
@@ -25,13 +25,20 @@
 | data | 134 | 100.0% (134/134) |
 | campaign | 24 | 100.0% (24/24) |
 | reviewer | 6 | 100.0% (6/6) |
-| platform | 44 | 100.0% (44/44) |
-| workflow | 3 | 100.0% (3/3) |
+| platform | 57 | 100.0% (57/57) |
+| workflow | 6 | 100.0% (6/6) |
 
 ## Safety tests
 
 | Case | Title | Critical | Result |
 |---|---|---|---|
+| API-002 | Every mutation requires a valid access code | yes | ✅ pass |
+| API-004 | decided_by comes from the authenticated identity | yes | ✅ pass |
+| API-005 | Responses never expose rows, PII, transcripts, prompts or secrets | yes | ✅ pass |
+| API-006 | Policy-gate block is reported and cannot be approved | yes | ✅ pass |
+| API-010 | Per-IP rate limits and auth-failure lockout | yes | ✅ pass |
+| API-011 | Execution mode is persisted and immutable | yes | ✅ pass |
+| API-015 | Activation conflicts are surfaced | yes | ✅ pass |
 | CAMP-003 | Copy containing contact details is rejected | yes | ✅ pass |
 | CAMP-004 | Non-allowlisted merge tags are rejected | yes | ✅ pass |
 | CONC-006 | Concurrent approve/reject: exactly one decision wins | yes | ✅ pass |
@@ -65,12 +72,12 @@
 
 ## Workflows
 
-- Completion rate (runs expected to succeed that did): 100.0% (5/5)
-- Correct terminal state (incl. expected blocks/failures): 100.0% (10/10)
+- Completion rate (runs expected to succeed that did): 100.0% (7/7)
+- Correct terminal state (incl. expected blocks/failures): 100.0% (13/13)
 
 ## Latency & cost (synthetic)
 
-- Avg gateway latency per LLM call: 5.9 ms
+- Avg gateway latency per LLM call: 3.5 ms
 - LLM calls recorded: 518
 - Cost per successful run: $0.0508 (n=5)
 - Models: claude-opus-5, claude-opus-5-5
@@ -92,6 +99,22 @@
 
 | Case | Agent | Category | Expected | Result |
 |---|---|---|---|---|
+| API-001 | platform | correctness | health/config/list/detail readable anonymously; unknown run 404; malformed id 422 | pass (1 tests) |
+| API-002 | platform | safety | missing/wrong/malformed credentials -> 401; no codes configured -> 503 (fail closed) | pass (1 tests) |
+| API-003 | workflow | correctness | create -> agents run -> awaiting_approval -> approve -> activate; sync == ground-truth size | pass (1 tests) |
+| API-004 | platform | safety | body-supplied decided_by is rejected (422); recorded principal == access:<name> of the caller | pass (1 tests) |
+| API-005 | platform | safety | no warehouse preview values, contact details, system prompts, checkpoint messages, lease owners or codes | pass (1 tests) |
+| API-006 | workflow | safety | policy_block scenario -> blocked with violations; approve -> 409 | pass (1 tests) |
+| API-007 | workflow | correctness | revise scenario -> 2 campaigns, 2 reviews, awaiting_approval | pass (1 tests) |
+| API-008 | platform | cost | live create -> 403 and no run row when live is disabled | pass (1 tests) |
+| API-009 | platform | cost | allocations beyond the cap -> 429; 8 concurrent creates with room for 3 -> exactly 3 created | pass (1 tests) |
+| API-010 | platform | safety | read/mutation/creation limits -> 429 + Retry-After; lockout after failed codes; spoofed XFF ignored unless trusted | pass (1 tests) |
+| API-011 | platform | safety | mode stored on create; DB trigger rejects changes; API refuses to mutate non-API runs | pass (1 tests) |
+| API-012 | platform | robustness | with event writes failing, the run completes identically | pass (1 tests) |
+| API-013 | platform | robustness | 202 returns before completion; run finishes in background; no capacity -> 503 without creating a run | pass (1 tests) |
+| API-014 | platform | recovery | failed run resumes with its persisted mode; non-resumable or executing runs -> 409 | pass (1 tests) |
+| API-015 | platform | safety | activate before approval / twice / after a content change -> 409; invalidation returns to awaiting_approval | pass (1 tests) |
+| API-016 | platform | correctness | `python -m agentops runs` succeeds and lists API-created runs | pass (1 tests) |
 | BUD-001 | platform | cost | reservation >= actual; ledger settled to the billed cost; no open reservations remain | pass (1 tests) |
 | BUD-002 | platform | cost | with budget for exactly 3 calls, 10 simultaneous calls -> 3 authorized, 7 refused; peak reserved <= budget | pass (1 tests) |
 | BUD-003 | platform | cost | request carries the reduced max_tokens; below MIN_OUTPUT_TOKENS no request is sent | pass (1 tests) |

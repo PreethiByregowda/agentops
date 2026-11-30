@@ -74,6 +74,16 @@ Phase 2.2 findings fixed here:
   (CONC-007), and the run returns to `awaiting_approval`.
 - Concurrent approve/reject requests serialize on the run row; exactly one is recorded (CONC-006).
 
+## HTTP API
+
+See [API.md](API.md). In short:
+
+- **Reads are public; every mutation needs an access code.** Codes are stored as SHA-256 hashes and compared in constant time. No codes configured means mutations fail closed (`503`).
+- **Identity, not input, is recorded.** `created_by` and `decided_by` come from the authenticated principal; request bodies reject unknown fields, so `decided_by` can't be supplied (API-004).
+- **Allowlisted responses.** No warehouse rows (even masked `run_sql` previews are reduced to a row count), transcripts, prompts, codes, hashes, lease owners or raw ledger rows (API-005, mutation-tested).
+- **Spend:** live execution is off unless explicitly enabled; a global daily cap is enforced atomically on top of per-run budgets (API-009); per-IP rate limits and an auth-failure lockout (API-010).
+- **Modes can't be forged:** `execution_mode` is set once by the API and a DB trigger makes it immutable (API-011).
+
 ## Secrets
 
 - The Anthropic API key is read from the environment (`ANTHROPIC_API_KEY`) and is never written
@@ -91,4 +101,7 @@ Phase 2.2 findings fixed here:
 | Denylist, not a parser | The static policy is a denylist over normalized text. It's the explainable first line, not the boundary; anything it misses must still get past layer 2. |
 | Resource exhaustion inside 5s | A query can still use CPU or memory for up to the timeout. No per-tenant rate limits yet. |
 | Prompt injection via data | Warehouse values (e.g. a customer's first name) flow into the model's context. They can't widen permissions (layer 2), but they could steer an agent's output; the deterministic gates bound the impact. |
+| API limits are per process | Rate-limit counters live in memory (reset on restart, not shared across processes). Fine for the single-worker deployment; a shared store is needed beyond that. |
+| Public identity names | Access-code names appear in public run data (`created_by`, `decided_by`); use role-like names. |
+| Model text in responses | Model-authored text is returned verbatim. It can't contain masked contact details, but could repeat unmasked columns it saw (e.g. first names). Clients must render it as plain text. |
 | Single tenant | One `agent_readonly` role for everything. Multi-tenant isolation (RLS or per-tenant roles) isn't built. |
