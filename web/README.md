@@ -69,6 +69,16 @@ Refresh the API contract after an intentional backend change (from the repo root
 python web/scripts/export-openapi.py && (cd web && npm run gen:api)
 ```
 
+### ESLint 10 and the `overrides` in package.json
+
+`eslint-config-next` supports ESLint 10 from 16.4.0 (see `node_modules/next/dist/docs/01-app/03-api-reference/05-config/03-eslint.md`),
+but three plugins it bundles (`eslint-plugin-react` 7.37.5, `eslint-plugin-import` 2.32.0,
+`eslint-plugin-jsx-a11y` 6.10.2) haven't listed ESLint 10 in their peer dependencies yet. The scoped
+`overrides` tell npm to satisfy just those three plugins' `eslint` peer with the project's own ESLint,
+which removes the `ERESOLVE overriding peer dependency` warnings without affecting anything else.
+On upgrade, the resolved rule set was identical to ESLint 9 (86 enabled rules) and each plugin's rules
+were confirmed to still fire. Remove an override once that plugin declares ESLint 10 support.
+
 ## Tests
 
 - `src/lib/*.test.ts`: formatting, status mapping, form validation and allowlisting.
