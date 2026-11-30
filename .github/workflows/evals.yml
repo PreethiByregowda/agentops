@@ -27,8 +27,8 @@ jobs:
           --health-cmd "pg_isready -U agentops -d agentops"
           --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -47,7 +47,7 @@ jobs:
         if: always()
         run: cat evals/results/scripted-report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-results
@@ -73,8 +73,8 @@ jobs:
       AGENTOPS_LIVE: "1"
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -84,7 +84,7 @@ jobs:
         continue-on-error: true
       - run: python -m evals.report --results evals/results/live-latest.json --baseline evals/live-baseline.json
         if: always()
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: live-eval-results
