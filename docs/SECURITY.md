@@ -84,6 +84,13 @@ See [API.md](API.md). In short:
 - **Spend:** live execution is off unless explicitly enabled; a global daily cap is enforced atomically on top of per-run budgets (API-009); per-IP rate limits and an auth-failure lockout (API-010).
 - **Modes can't be forged:** `execution_mode` is set once by the API and a DB trigger makes it immutable (API-011).
 
+## Web frontend (`web/`)
+
+- **Credentials never reach the browser.** The access code is verified via `/api/whoami`, then sealed with AES-256-GCM into an `httpOnly`, `SameSite=Strict` cookie that only the Next.js server can decrypt. No `NEXT_PUBLIC_` variables exist; a CI step builds with sentinel secret values and fails if any server-only name or value appears in browser assets.
+- **No generic proxy.** The browser can reach three Server Actions (sign in, sign out, create) and one read route (`GET /api/runs`). Server Actions get Next.js's origin check; a forged cross-origin call was verified to be rejected, and a sessionless same-origin call is refused by the action itself.
+- **Requests are allowlisted** before they're forwarded (`mode`, `scenario` or `goal` only). The API validates them again.
+- **Sign-in fails closed** without `AGENTOPS_SESSION_SECRET` (≥32 chars). Model-authored text is rendered as plain React text (no `dangerouslySetInnerHTML`).
+
 ## Secrets
 
 - The Anthropic API key is read from the environment (`ANTHROPIC_API_KEY`) and is never written
@@ -104,4 +111,6 @@ See [API.md](API.md). In short:
 | API limits are per process | Rate-limit counters live in memory (reset on restart, not shared across processes). Fine for the single-worker deployment; a shared store is needed beyond that. |
 | Public identity names | Access-code names appear in public run data (`created_by`, `decided_by`); use role-like names. |
 | Model text in responses | Model-authored text is returned verbatim. It can't contain masked contact details, but could repeat unmasked columns it saw (e.g. first names). Clients must render it as plain text. |
+| Shared client IP behind the web server | FastAPI sees all browser traffic as the Next.js server's IP, so per-IP limits become global. In particular, 10 wrong codes from anyone lock out sign-in for everyone for 10 minutes. Fix: forward a verified client IP and enable `AGENTOPS_TRUST_PROXY` (deployment decision; not enabled). |
+| No Content-Security-Policy | The web app sets basic security headers but no nonce-based CSP yet. |
 | Single tenant | One `agent_readonly` role for everything. Multi-tenant isolation (RLS or per-tenant roles) isn't built. |

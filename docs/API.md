@@ -116,13 +116,14 @@ process dies mid-run, the run stays leased for up to `LEASE_SECONDS` (15 min), t
 ## Known limitations (F0)
 
 - **Rate limits are in memory**: they reset on restart and aren't shared across processes.
-- **No sessions, CSRF or CORS handling**: by design, the browser will talk to a same-origin Next.js
-  server (F1), which holds the code server-side. Until then the API is for local use and tests.
+- **No sessions, CSRF or CORS handling in the API itself**: by design. Browsers use the Next.js
+  server in `web/` (sessions, origin checks); the API stays on localhost / a private network.
 - **No pagination or timeline cursor**: lists are capped (50 runs) and timelines are returned whole.
 - **Simulated resume** restarts the scripted conversation numbering. Fine for the shipped
   scenarios (they fail, if at all, before any model call), but not for arbitrary mid-run failures.
 - **Error text** (`runs.error`) is the stored exception message, including upstream API messages
   and request IDs.
-- **`/docs` and `/openapi.json` are public** (they describe endpoints only; F1 will use them for type generation).
+- **`/docs` and `/openapi.json` are public** (they describe endpoints only). The frontend's types are generated
+  from a committed snapshot of this schema; `tests/test_api_contract.py` fails if the snapshot drifts.
 - **Live mode is untested against the real API**: credits are deferred to F5. Live-path tests inject a
   scripted gateway.

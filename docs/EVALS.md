@@ -130,6 +130,7 @@ Rules of thumb:
 | `test_retries.py` | Attempt records, failure categories, retry delays, exhaustion (RETRY-*) |
 | `test_sql_security.py` | Adversarial SQL against the static policy and, separately, the DB boundary (SQLSEC-*) |
 | `test_concurrency.py` | Concurrent workflows, activations, leases/fencing, approvals, budgets (CONC-*) |
+| `test_api_contract.py` | The web frontend's OpenAPI snapshot matches the live API schema (API-017) |
 | `test_api.py` | HTTP API: auth, identity-bound decisions, response allowlists, modes, daily cap, rate limits, events, background execution (API-*) |
 | `live/test_live_evals.py` | Real-model quality (opt-in) |
 

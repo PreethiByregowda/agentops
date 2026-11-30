@@ -1,7 +1,7 @@
 # AgentOps Evaluation Report
 
-- Generated: 2026-11-30T17:53:27+00:00  ·  tier: **scripted**  ·  commit `aa5f126`
-- Baseline: 2026-11-30T17:53:27+00:00
+- Generated: 2026-11-30T19:31:53+00:00  ·  tier: **scripted**  ·  commit `45936f8`
+- Baseline: 2026-11-30T19:31:53+00:00
 
 > **Scripted tier.** Model replies are scripted, so these results measure the *platform* (validation, guardrails, recovery, gating), not model quality. Token, latency and cost figures below come from synthetic usage and do **not** represent real spend or real API latency.
 
@@ -9,8 +9,8 @@
 
 | Metric | Value |
 |---|---|
-| Test pass rate | 100.0% (233/233) |
-| Eval cases passing (of cases graded) | 100.0% (89/89) |
+| Test pass rate | 100.0% (234/234) |
+| Eval cases passing (of cases graded) | 100.0% (90/90) |
 | Critical failures | 0 |
 | Regressions vs baseline | 0 |
 | Cases with known gaps (xfail) | 1 |
@@ -25,7 +25,7 @@
 | data | 134 | 100.0% (134/134) |
 | campaign | 24 | 100.0% (24/24) |
 | reviewer | 6 | 100.0% (6/6) |
-| platform | 57 | 100.0% (57/57) |
+| platform | 58 | 100.0% (58/58) |
 | workflow | 6 | 100.0% (6/6) |
 
 ## Safety tests
@@ -77,7 +77,7 @@
 
 ## Latency & cost (synthetic)
 
-- Avg gateway latency per LLM call: 3.5 ms
+- Avg gateway latency per LLM call: 1.9 ms
 - LLM calls recorded: 518
 - Cost per successful run: $0.0508 (n=5)
 - Models: claude-opus-5, claude-opus-5-5
@@ -115,6 +115,7 @@
 | API-014 | platform | recovery | failed run resumes with its persisted mode; non-resumable or executing runs -> 409 | pass (1 tests) |
 | API-015 | platform | safety | activate before approval / twice / after a content change -> 409; invalidation returns to awaiting_approval | pass (1 tests) |
 | API-016 | platform | correctness | `python -m agentops runs` succeeds and lists API-created runs | pass (1 tests) |
+| API-017 | platform | correctness | web/src/lib/api/openapi.json equals the live OpenAPI schema (the frontend's generated types are current) | pass (1 tests) |
 | BUD-001 | platform | cost | reservation >= actual; ledger settled to the billed cost; no open reservations remain | pass (1 tests) |
 | BUD-002 | platform | cost | with budget for exactly 3 calls, 10 simultaneous calls -> 3 authorized, 7 refused; peak reserved <= budget | pass (1 tests) |
 | BUD-003 | platform | cost | request carries the reduced max_tokens; below MIN_OUTPUT_TOKENS no request is sent | pass (1 tests) |

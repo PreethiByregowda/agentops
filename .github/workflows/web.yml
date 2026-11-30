@@ -1,0 +1,39 @@
+name: web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  web:
+    name: Frontend (lint, types, tests, build, bundle check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Build with sentinel values, then prove none of them (nor any server-only name) reached the browser bundle.
+      - name: Build
+        run: npm run build
+        env:
+          AGENTOPS_API_URL: http://sentinel-api.internal:8123
+          AGENTOPS_SESSION_SECRET: ci-sentinel-session-secret-not-a-real-secret-000
+      - name: Client bundle secret check
+        run: npm run check:bundle
+        env:
+          BUNDLE_SENTINELS: ci-sentinel-session-secret-not-a-real-secret-000,sentinel-api.internal

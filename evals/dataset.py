@@ -340,3 +340,5 @@ _case("API-015", "platform", "Activation conflicts are surfaced", "safety", True
       "activate before approval / twice / after a content change -> 409; invalidation returns to awaiting_approval")
 _case("API-016", "platform", "CLI keeps working alongside the API", "correctness", False,
       "`python -m agentops runs` succeeds and lists API-created runs")
+_case("API-017", "platform", "Frontend API contract matches the backend", "correctness", True,
+      "web/src/lib/api/openapi.json equals the live OpenAPI schema (the frontend's generated types are current)")

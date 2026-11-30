@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Design tokens. Light by default, dark via the OS preference. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f1f3f6;
+  --border: #e3e6eb;
+  --text: #101828;
+  --text-muted: #5b6474;
+  --accent: #3b5bdb;
+  --accent-contrast: #ffffff;
+  --ring: #91a7ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0d12;
+    --surface: #12151c;
+    --surface-muted: #181c25;
+    --border: #262b36;
+    --text: #e7e9ee;
+    --text-muted: #9aa3b2;
+    --accent: #748ffc;
+    --accent-contrast: #0b0d12;
+    --ring: #4c6ef5;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

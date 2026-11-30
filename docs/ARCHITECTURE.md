@@ -38,6 +38,9 @@ A failed validation goes back to the agent as an `is_error` tool result, and the
 | `agentops/db.py` | Per-thread connections for two trust levels: platform role and `agent_readonly` |
 | `agentops/api/` | FastAPI layer over the orchestrator: auth, rate limits, daily live cap, execution modes, persisted events, allowlisted responses (see [API.md](API.md)) |
 | `evals/` | Dataset, scripted model, graders, report + regression gate (see [EVALS.md](EVALS.md)) |
+| `web/` | Next.js dashboard (App Router, TypeScript, Tailwind). A backend-for-frontend: the browser talks only to the Next.js server, which holds the access code server-side and calls the API (see [web/README.md](../web/README.md)) |
+
+Request path for the UI: browser → Next.js server (Server Actions + `GET /api/runs`) → FastAPI (single worker) → orchestrator → Postgres.
 
 Single dependency: **Postgres** holds the platform's state, the trace tables and the (synthetic) warehouse.
 There's no queue, cache or separate tracing backend. Row locks, advisory locks and leases cover coordination.
