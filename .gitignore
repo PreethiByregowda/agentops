@@ -1,0 +1,23 @@
+# Secrets: never commit real env files (the template is fine)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated eval output (the committed baseline lives at evals/baseline.json)
+evals/results/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

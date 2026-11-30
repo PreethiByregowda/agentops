@@ -1,0 +1,91 @@
+name: evals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also run the live (paid) eval suite against the real model"
+        type: boolean
+        default: false
+
+jobs:
+  scripted:
+    name: Scripted evals (deterministic, no API calls)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agentops
+          POSTGRES_PASSWORD: agentops
+          POSTGRES_DB: agentops
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agentops -d agentops"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+
+      # Every scripted test is deterministic, so any failure fails the job.
+      - name: Run evals
+        run: pytest -q
+
+      # Gate: critical failures or regressions vs the committed baseline fail the job.
+      - name: Report + regression gate
+        if: always()
+        run: python -m evals.report --check
+
+      - name: Publish report to job summary
+        if: always()
+        run: cat evals/results/scripted-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/
+
+  live:
+    name: Live evals (real model, opt-in)
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    needs: scripted
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: agentops
+          POSTGRES_PASSWORD: agentops
+          POSTGRES_DB: agentops
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agentops -d agentops"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      AGENTOPS_LIVE: "1"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      # Informational: live results are not yet gating (no live baseline exists).
+      - run: pytest tests/live -m live -q
+        continue-on-error: true
+      - run: python -m evals.report --results evals/results/live-latest.json --baseline evals/live-baseline.json
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-eval-results
+          path: evals/results/

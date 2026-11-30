@@ -1,0 +1,4 @@
+anthropic>=0.70
+psycopg[binary]>=3.2
+python-dotenv>=1.0
+rich>=13.7
