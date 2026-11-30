@@ -7,6 +7,10 @@ export type PublicConfig = Schemas["PublicConfig"];
 export type RunSummary = Schemas["RunSummary"];
 export type CreateRunRequest = Schemas["CreateRunRequest"];
 export type CreatedRun = Schemas["CreatedRun"];
+export type RunDetail = Schemas["RunDetail"];
+export type Timeline = Schemas["Timeline"];
+export type TimelineItem = Schemas["TimelineItem"];
+export type InFlightCall = Schemas["InFlightCall"];
 export type ExecutionMode = RunSummary["execution_mode"];
 export type Scenario = NonNullable<CreateRunRequest["scenario"]>;
 

@@ -1,8 +1,11 @@
 # AgentOps web
 
-Next.js (App Router, TypeScript, Tailwind CSS) dashboard for the AgentOps API. F1 scope:
-create a workflow from a business objective and browse recent workflows. Run detail, live
-agent timelines, approvals and activation come in later phases.
+Next.js (App Router, TypeScript, Tailwind CSS) dashboard for the AgentOps API:
+- **Dashboard** (`/`): create a workflow from a business objective; browse recent workflows.
+- **Execution view** (`/runs/[id]`): a stage rail (Planner → Data → Campaign → Reviewer → Policy gate →
+  Human approval → Activation) above a chronological, expandable timeline of recorded agent activity, with
+  each agent's actual output. It polls while the run is active. Approval and activation are shown read-only
+  (actions come in a later phase).
 
 ## How it talks to the backend
 
@@ -10,6 +13,7 @@ agent timelines, approvals and activation come in later phases.
 Browser ──► Next.js server (this app) ──► AgentOps FastAPI (python -m agentops.api) ──► Postgres
             · Server Actions: sign in / sign out / create workflow
             · GET /api/runs: recent workflows (polled by the browser)
+            · GET /api/runs/[id], /api/runs/[id]/timeline: one run's detail + timeline (polled while active)
 ```
 
 - **The browser never calls FastAPI and never holds credentials.** On sign-in the access code is
@@ -91,13 +95,30 @@ were confirmed to still fire. Remove an override once that plugin declares ESLin
 
 Test fixtures live in `src/test/` and are never imported by application code.
 
+## How the execution view stays honest
+
+- Shows only what the API recorded. A run with no recorded events shows "No recorded activity";
+  nothing is reconstructed.
+- Agent and stage states are derived from data (outputs present, recorded activity, in-flight calls, run
+  status). Section start times are **estimated** (first model call's completion time minus its latency)
+  and labelled as estimates.
+- Simulated model calls read "Scripted model reply" and never name a Claude model; costs are synthetic.
+- Expanded details render allowlisted fields only (tokens, latency, SQL, aggregate tool results, policy
+  denials, retry info). Unknown fields are ignored; the API redacts emails and phone numbers.
+- Human approval is shown as a mandatory gate; activation stays "locked" until a person approves.
+
 ## Known limitations
 
 - **Shared client IP.** FastAPI sees every request as coming from this server, so its per-IP limits
   act as global limits. In particular, 10 wrong access codes from *anyone* lock out sign-in for
   everyone for 10 minutes. The fix (forwarding a verified client IP with `AGENTOPS_TRUST_PROXY=1`)
   is a deployment decision and isn't enabled.
+- **Polling shares that same limit.** Watching an active run polls 2 endpoints every 2s (60 reads/min), and
+  the dashboard list polls while runs are active. FastAPI's 120 reads/min per IP is therefore shared by *all*
+  viewers, so about two simultaneous viewers of active runs can hit it. The UI then shows "Reconnecting" and
+  backs off; it doesn't fail. Same fix as above (verified client IP); limits were not loosened.
 - **No Content-Security-Policy yet.** Basic security headers are set; a nonce-based CSP is not.
 - **Workflow creation needs JavaScript.** The form submits through a client handler, so React keeps
   your inputs after submission; reading works without JS.
-- Run detail, timelines, approval and activation aren't in the UI yet (F2–F3).
+- Approval and activation are read-only in the UI (actions come in F3). Agent narration only appears when a
+  model emits text between tool calls; scripted (simulated) replies never do.

@@ -80,6 +80,7 @@ See [API.md](API.md). In short:
 
 - **Reads are public; every mutation needs an access code.** Codes are stored as SHA-256 hashes and compared in constant time. No codes configured means mutations fail closed (`503`).
 - **Identity, not input, is recorded.** `created_by` and `decided_by` come from the authenticated principal; request bodies reject unknown fields, so `decided_by` can't be supplied (API-004).
+- **Contact details redacted in responses.** Model-authored text (SQL, plans, error text echoed by the database) can't contain *masked* columns, but could contain a literal email or phone; all response strings pass through email/phone redaction (API-021).
 - **Allowlisted responses.** No warehouse rows (even masked `run_sql` previews are reduced to a row count), transcripts, prompts, codes, hashes, lease owners or raw ledger rows (API-005, mutation-tested).
 - **Spend:** live execution is off unless explicitly enabled; a global daily cap is enforced atomically on top of per-run budgets (API-009); per-IP rate limits and an auth-failure lockout (API-010).
 - **Modes can't be forged:** `execution_mode` is set once by the API and a DB trigger makes it immutable (API-011).
@@ -88,6 +89,7 @@ See [API.md](API.md). In short:
 
 - **Credentials never reach the browser.** The access code is verified via `/api/whoami`, then sealed with AES-256-GCM into an `httpOnly`, `SameSite=Strict` cookie that only the Next.js server can decrypt. No `NEXT_PUBLIC_` variables exist; a CI step builds with sentinel secret values and fails if any server-only name or value appears in browser assets.
 - **No generic proxy.** The browser can reach three Server Actions (sign in, sign out, create) and one read route (`GET /api/runs`). Server Actions get Next.js's origin check; a forged cross-origin call was verified to be rejected, and a sessionless same-origin call is refused by the action itself.
+- **Run reads are id-validated.** The run page and its two polling routes (`GET /api/runs/[id]`, `/timeline`) accept only UUIDs before anything reaches FastAPI (no path traversal), attach no credentials, and never forward upstream error bodies. Expanded timeline details render only allowlisted fields and aggregate tool outputs; unknown detail keys are ignored.
 - **Requests are allowlisted** before they're forwarded (`mode`, `scenario` or `goal` only). The API validates them again.
 - **Sign-in fails closed** without `AGENTOPS_SESSION_SECRET` (≥32 chars). Model-authored text is rendered as plain React text (no `dangerouslySetInnerHTML`).
 

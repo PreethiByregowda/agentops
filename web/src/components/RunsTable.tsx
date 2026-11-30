@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import type { RunSummary } from "@/lib/api/types";
 import { costQualifier, formatUsd, relativeTime, shortId } from "@/lib/format";
 
@@ -48,7 +50,9 @@ export function RunsTable({ runs, now }: { runs: RunSummary[]; now: Date | null 
             return (
               <tr key={run.run_id} className="align-top">
                 <td className="max-w-[22rem] px-5 py-3">
-                  <p className="line-clamp-2 font-medium" title={run.goal}>{run.goal}</p>
+                  <Link href={`/runs/${run.run_id}`} className="line-clamp-2 font-medium hover:text-accent hover:underline" title={run.goal}>
+                    {run.goal}
+                  </Link>
                   <p className="mt-0.5 font-mono text-xs text-muted">{shortId(run.run_id)}</p>
                   <div className="mt-1.5 sm:hidden"><ModeBadge mode={run.execution_mode} /></div>
                 </td>

@@ -342,3 +342,16 @@ _case("API-016", "platform", "CLI keeps working alongside the API", "correctness
       "`python -m agentops runs` succeeds and lists API-created runs")
 _case("API-017", "platform", "Frontend API contract matches the backend", "correctness", True,
       "web/src/lib/api/openapi.json equals the live OpenAPI schema (the frontend's generated types are current)")
+
+# ---------------------------------------------------------------------------
+# Execution timeline (F2)
+# ---------------------------------------------------------------------------
+_case("API-018", "platform", "Timeline events carry their kind", "correctness", False,
+      "events expose kind (tool, verdict, info, ...); non-event items have kind null")
+_case("API-019", "platform", "Simulated model calls never claim a Claude model", "safety", True,
+      "simulated llm_call items have model=null and say 'scripted model reply'; live runs keep the model name")
+_case("API-020", "platform", "In-flight model calls are reported only while genuinely in flight", "correctness", True,
+      "open reservation in the live lease is listed; settled/released/unknown, expired-lease, abandoned "
+      "(pre-renewal) and lease-less reservations are not")
+_case("API-021", "platform", "Contact details in model-authored text are redacted from responses", "safety", True,
+      "emails/phones in SQL, tool errors, events and run detail are replaced; dates, ids and counts are untouched")

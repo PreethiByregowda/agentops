@@ -91,6 +91,25 @@ block or abort orchestrator transactions or change execution (API-012).
 The timeline merges `run_events`, `llm_calls`, `tool_calls` and failed `llm_attempts`, ordered by
 time. It returns the full list (runs are small); there's no cursor yet.
 
+Timeline fields added in F2:
+
+- **`kind`** on event items (`tool`, `verdict`, `info`, `denied`, `error`, `resume`, `skip`, `think`,
+  `created`, `execution`, `decision`, `activation`, …; an open set), `null` on other items. Orchestrator
+  events of kind `tool`/`denied`/`error` under an agent name mirror that agent's `tool_call` items one to
+  one, so clients may drop them. Reviewer verdicts are emitted under `reviewer` whatever the revision round.
+- **`model` is `null` for simulated runs**, whose `llm_call` summary reads "scripted model reply". The
+  scripted model echoes the configured model id, so repeating it would claim Claude ran. Live runs keep
+  the reported model.
+- **`in_flight`**: model calls awaiting a response, `[{agent, since}]`, read from open budget reservations.
+  The gateway reserves just before sending and closes the reservation when the attempt ends (settled,
+  released or unknown), so failures and timeouts clear it. A reservation left open by a crashed worker is
+  excluded once its lease expires, or once a newer lease renewal exists (workers renew right before
+  reserving, one call at a time).
+
+**Redaction:** every string in run list, detail and timeline responses passes through email/phone redaction
+(`[redacted email]`, `[redacted phone]`), the same patterns as the campaign-copy PII check. That covers
+model-authored SQL, plans and rationales, and database error text that might echo a literal.
+
 ## What responses never contain
 
 All response models are explicit allowlists (`extra="forbid"`), built field by field:

@@ -334,6 +334,26 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "InFlightCall": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "title": "Agent",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent",
+          "since"
+        ],
+        "title": "InFlightCall",
+        "type": "object"
+      },
       "Plan": {
         "additionalProperties": false,
         "properties": {
@@ -810,6 +830,13 @@
             "title": "Execution Mode",
             "type": "string"
           },
+          "in_flight": {
+            "items": {
+              "$ref": "#/components/schemas/InFlightCall"
+            },
+            "title": "In Flight",
+            "type": "array"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/TimelineItem"
@@ -825,7 +852,8 @@
         "required": [
           "run_id",
           "execution_mode",
-          "items"
+          "items",
+          "in_flight"
         ],
         "title": "Timeline",
         "type": "object"
@@ -923,6 +951,17 @@
               }
             ],
             "title": "Input Tokens"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
           },
           "latency_ms": {
             "anyOf": [

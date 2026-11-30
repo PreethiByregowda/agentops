@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { CreateRunRequest, CreatedRun, PublicConfig, RunSummary } from "@/lib/api/types";
+import type { CreateRunRequest, CreatedRun, PublicConfig, RunDetail, RunSummary, Timeline } from "@/lib/api/types";
+import { isRunId } from "@/lib/run-id";
 import { apiBaseUrl } from "./env";
 
 /**
@@ -76,6 +77,15 @@ export async function apiRequest<T>(path: string, opts: Options = {}): Promise<A
 
 export const getConfig = () => apiRequest<PublicConfig>("/api/config");
 export const listRuns = () => apiRequest<RunSummary[]>("/api/runs");
+// Run ids are validated before they are interpolated into an API path (no path traversal to FastAPI).
+export function getRun(runId: string) {
+  if (!isRunId(runId)) throw new Error("invalid run id");
+  return apiRequest<RunDetail>(`/api/runs/${runId}`);
+}
+export function getTimeline(runId: string) {
+  if (!isRunId(runId)) throw new Error("invalid run id");
+  return apiRequest<Timeline>(`/api/runs/${runId}/timeline`);
+}
 export const whoAmI = (accessCode: string) =>
   apiRequest<{ principal: string }>("/api/whoami", { accessCode });
 export const createRun = (body: CreateRunRequest, accessCode: string) =>

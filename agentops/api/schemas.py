@@ -163,7 +163,11 @@ class TimelineItem(Strict):
     agent: str
     summary: str
     status: Literal["ok", "error", "denied", "info"] = "info"
-    # llm_call
+    # event: what kind of event this is (e.g. tool, verdict, info, denied, error, resume, skip, think,
+    # created, execution, decision, activation). Open set; clients must tolerate unknown values.
+    kind: str | None = None
+    # llm_call. `model` is null for simulated runs: their replies come from the scripted model,
+    # whatever model id it echoes, so naming a Claude model would be a false claim.
     model: str | None = None
     input_tokens: int | None = None
     output_tokens: int | None = None
@@ -181,10 +185,18 @@ class TimelineItem(Strict):
     retry_delay_ms: int | None = None
 
 
+class InFlightCall(Strict):
+    agent: str
+    since: datetime   # when the gateway reserved budget for the call, i.e. just before sending it
+
+
 class Timeline(Strict):
     run_id: str
     execution_mode: Mode
     items: list[TimelineItem]
+    # Model calls currently awaiting a response, from open budget reservations within the run's
+    # active lease. Empty when nothing is in flight (incl. after failures, timeouts and crashes).
+    in_flight: list[InFlightCall]
 
 
 class AgentCost(Strict):

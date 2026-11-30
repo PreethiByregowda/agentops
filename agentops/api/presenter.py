@@ -3,11 +3,41 @@
 Every value is picked field-by-field into a schema; nothing is passed through wholesale.
 Tool outputs get per-tool sanitizers: run_sql previews (warehouse rows, even masked) are
 reduced to a row count; only aggregate/metadata outputs are surfaced.
+
+Every string in a response also passes through `redact()`: model-authored text (SQL, plans,
+error messages echoed by the database) could contain a literal email address or phone number,
+so those patterns are replaced, using the same patterns as the campaign-copy PII check.
 """
 import json
 
-from .. import db, gateway, orchestrator, tools
+from pydantic import BaseModel
+
+from .. import config, db, gateway, orchestrator, tools
 from . import runs, schemas
+
+_REDACTIONS = ((tools._EMAIL_RE, "[redacted email]"), (tools._PHONE_RE, "[redacted phone]"))
+_NO_REDACT = {"run_id", "id"}
+
+
+def redact(text: str) -> str:
+    for pattern, replacement in _REDACTIONS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def redacted(value, field: str | None = None):
+    """Return `value` with every string redacted (recursing into models, lists and dicts)."""
+    if field in _NO_REDACT:
+        return value
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, BaseModel):
+        return value.model_copy(update={f: redacted(getattr(value, f), f) for f in type(value).model_fields})
+    if isinstance(value, list):
+        return [redacted(v) for v in value]
+    if isinstance(value, dict):
+        return {k: redacted(v, k) for k, v in value.items()}
+    return value
 
 SUBMIT_TOOLS = {"submit_plan", "submit_audience", "submit_campaign", "submit_review"}
 PROFILE_KEYS = ("size", "top_countries", "plan_tiers", "top_categories",
@@ -43,10 +73,10 @@ def billed(run_id) -> float:
 def run_summaries(limit: int = 50) -> list[schemas.RunSummary]:
     rows = db.q("""SELECT r.*, coalesce((SELECT sum(cost_usd) FROM platform.llm_calls c WHERE c.run_id = r.run_id), 0) AS billed
                    FROM platform.runs r ORDER BY r.created_at DESC LIMIT %s""", (limit,))
-    return [schemas.RunSummary(
+    return [redacted(schemas.RunSummary(
         run_id=str(r["run_id"]), goal=r["goal"], status=r["status"], stage=r["stage"],
         execution_mode=mode_of(r), simulated=mode_of(r) == "simulated",
-        created_at=r["created_at"], updated_at=r["updated_at"], billed_usd=_f(r["billed"])) for r in rows]
+        created_at=r["created_at"], updated_at=r["updated_at"], billed_usd=_f(r["billed"]))) for r in rows]
 
 
 def run_detail(run: dict) -> schemas.RunDetail:
@@ -93,7 +123,7 @@ def run_detail(run: dict) -> schemas.RunDetail:
 
     executing = db.q1("""SELECT lease_owner IS NOT NULL AND lease_expires_at > now() AS e
                          FROM platform.runs WHERE run_id = %s""", (run_id,))["e"]
-    return schemas.RunDetail(
+    return redacted(schemas.RunDetail(
         run_id=str(run_id), goal=run["goal"], status=run["status"], stage=run["stage"], error=run["error"],
         execution_mode=mode, simulated=mode == "simulated",
         scenario=runs.scenario_of(run_id) if mode == "simulated" else None,
@@ -102,7 +132,7 @@ def run_detail(run: dict) -> schemas.RunDetail:
         committed_usd=float(gateway.committed_spend(run_id)), billed_usd=billed(run_id),
         plan=_pick(schemas.Plan, state["plan"]) if "plan" in state else None,
         audience=_pick(schemas.Audience, state["audience"]) if "audience" in state else None,
-        campaigns=campaigns, reviews=reviews, policy=policy, approval=approval, sync=sync)
+        campaigns=campaigns, reviews=reviews, policy=policy, approval=approval, sync=sync))
 
 
 # ---------------------------------------------------------------------------
@@ -148,8 +178,30 @@ def _tool_item(r: dict) -> schemas.TimelineItem:
         detail=_tool_detail(tool, r["output"]) if status == "ok" else None)
 
 
+def in_flight(run_id) -> list[schemas.InFlightCall]:
+    """Model calls awaiting a response.
+
+    The gateway reserves budget immediately before sending each request and closes the
+    reservation when the attempt ends: settled (success/refusal), released (HTTP error) or
+    unknown (timeout, connection error, unexpected exception). Only a crashed worker leaves a
+    reservation open, so a reservation counts only while the run's lease is live AND it was made
+    after the lease's latest renewal (a worker always renews right before reserving, and runs
+    one call at a time), which excludes reservations abandoned by an earlier worker.
+    """
+    rows = db.q(
+        """SELECT b.agent, b.created_at
+           FROM platform.budget_reservations b JOIN platform.runs r USING (run_id)
+           WHERE b.run_id = %s AND b.status = 'reserved'
+             AND r.lease_owner IS NOT NULL AND r.lease_expires_at > now()
+             AND b.created_at >= r.lease_expires_at - make_interval(secs => %s)
+           ORDER BY b.created_at""",
+        (run_id, config.LEASE_SECONDS))
+    return [schemas.InFlightCall(agent=r["agent"], since=r["created_at"]) for r in rows]
+
+
 def timeline(run: dict) -> schemas.Timeline:
     run_id = run["run_id"]
+    simulated = mode_of(run) == "simulated"
     items: list[schemas.TimelineItem] = []
     for e in db.q("SELECT id, agent, kind, message, created_at FROM platform.run_events WHERE run_id = %s", (run_id,)):
         status = {"denied": "denied", "error": "error"}.get(e["kind"], "info")
@@ -158,12 +210,13 @@ def timeline(run: dict) -> schemas.Timeline:
             meta = json.loads(message)
             message = f"run created ({meta.get('mode')}" + (f", scenario {meta['scenario']}" if meta.get("scenario") else "") + ")"
         items.append(schemas.TimelineItem(id=f"event:{e['id']}", at=e["created_at"], type="event",
-                                          agent=e["agent"], summary=message[:1000], status=status))
+                                          agent=e["agent"], summary=message[:1000], status=status, kind=e["kind"]))
     for c in db.q("SELECT * FROM platform.llm_calls WHERE run_id = %s", (run_id,)):
         items.append(schemas.TimelineItem(
             id=f"llm:{c['id']}", at=c["created_at"], type="llm_call", agent=c["agent"],
-            summary=f"model call ({c['stop_reason']})", status="error" if c["stop_reason"] == "refusal" else "ok",
-            model=c["model"], input_tokens=c["input_tokens"], output_tokens=c["output_tokens"],
+            summary=(f"scripted model reply ({c['stop_reason']})" if simulated else f"model call ({c['stop_reason']})"),
+            status="error" if c["stop_reason"] == "refusal" else "ok",
+            model=None if simulated else c["model"], input_tokens=c["input_tokens"], output_tokens=c["output_tokens"],
             cost_usd=_f(c["cost_usd"]), latency_ms=c["latency_ms"], attempts=c["attempts"]))
     for t in db.q("SELECT * FROM platform.tool_calls WHERE run_id = %s", (run_id,)):
         items.append(_tool_item(t))
@@ -176,7 +229,8 @@ def timeline(run: dict) -> schemas.Timeline:
             retry_delay_ms=a["retry_delay_ms"], latency_ms=a["latency_ms"]))
     order = {"event": 0, "retry": 1, "llm_call": 2, "tool_call": 3}
     items.sort(key=lambda i: (i.at, order[i.type], int(i.id.split(":")[1])))
-    return schemas.Timeline(run_id=str(run_id), execution_mode=mode_of(run), items=items)
+    return redacted(schemas.Timeline(run_id=str(run_id), execution_mode=mode_of(run), items=items,
+                                     in_flight=in_flight(run_id)))
 
 
 # ---------------------------------------------------------------------------

@@ -317,6 +317,16 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** InFlightCall */
+        InFlightCall: {
+            /** Agent */
+            agent: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+        };
         /** Plan */
         Plan: {
             /** Audience Brief */
@@ -481,6 +491,8 @@ export interface components {
              * @enum {string}
              */
             execution_mode: "live" | "simulated" | "unknown";
+            /** In Flight */
+            in_flight: components["schemas"]["InFlightCall"][];
             /** Items */
             items: components["schemas"]["TimelineItem"][];
             /** Run Id */
@@ -513,6 +525,8 @@ export interface components {
             id: string;
             /** Input Tokens */
             input_tokens?: number | null;
+            /** Kind */
+            kind?: string | null;
             /** Latency Ms */
             latency_ms?: number | null;
             /** Model */
