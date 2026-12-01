@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
+
 import type {
   ApproveRequest, CreateRunRequest, CreatedRun, PublicConfig, RejectRequest, RunDetail, RunSummary, Timeline,
 } from "@/lib/api/types";
@@ -50,7 +52,11 @@ export async function apiRequest<T>(path: string, opts: Options = {}): Promise<A
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  } catch {
+  } catch (err) {
+    // A no-store fetch can reject with Next.js control-flow errors (e.g. when a prerender completes while
+    // it is pending). Those must propagate so Next can finish the render correctly; catching them would
+    // turn framework signals into a fake "API unreachable" result. Network errors and timeouts stay here.
+    unstable_rethrow(err);
     return { ok: false, error: { kind: "unreachable", message: "The AgentOps API is unreachable." } };
   }
 

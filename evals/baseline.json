@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01T00:48:23+00:00",
+  "generated_at": "2026-12-01T21:19:22+00:00",
   "tier": "scripted",
-  "git_sha": "670332d",
+  "git_sha": "2a972bf",
   "usage_is_synthetic": true,
   "results": [
     {
@@ -72,7 +72,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 2.225
+      "duration_s": 1.822
     },
     {
       "eval_id": "API-002",
@@ -90,7 +90,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.115
+      "duration_s": 1.438
     },
     {
       "eval_id": "API-003",
@@ -113,7 +113,7 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.491
+      "duration_s": 1.608
     },
     {
       "eval_id": "API-004",
@@ -131,7 +131,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.993
+      "duration_s": 2.236
     },
     {
       "eval_id": "API-005",
@@ -146,12 +146,12 @@
       "actual": {
         "leaked_first_names": [],
         "forbidden_found": [],
-        "bytes_checked": 20295
+        "bytes_checked": 20294
       },
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.806
+      "duration_s": 1.845
     },
     {
       "eval_id": "API-006",
@@ -176,7 +176,7 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.913
+      "duration_s": 1.04
     },
     {
       "eval_id": "API-007",
@@ -195,7 +195,7 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.604
+      "duration_s": 1.785
     },
     {
       "eval_id": "API-008",
@@ -211,7 +211,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.064
+      "duration_s": 0.043
     },
     {
       "eval_id": "API-009",
@@ -239,7 +239,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 3.888
+      "duration_s": 4.374
     },
     {
       "eval_id": "API-010",
@@ -261,7 +261,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.417
+      "duration_s": 1.319
     },
     {
       "eval_id": "API-011",
@@ -279,7 +279,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.115
+      "duration_s": 1.07
     },
     {
       "eval_id": "API-012",
@@ -298,7 +298,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.788
+      "duration_s": 0.901
     },
     {
       "eval_id": "API-013",
@@ -311,12 +311,12 @@
       "input": {},
       "expected": "202 returns before completion; run finishes in background; no capacity -> 503 without creating a run",
       "actual": {
-        "returned_after_s": 0.123
+        "returned_after_s": 0.105
       },
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 5.586
+      "duration_s": 5.673
     },
     {
       "eval_id": "API-014",
@@ -334,7 +334,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.413
+      "duration_s": 1.571
     },
     {
       "eval_id": "API-015",
@@ -352,7 +352,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.888
+      "duration_s": 1.897
     },
     {
       "eval_id": "API-016",
@@ -370,7 +370,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 9.537
+      "duration_s": 8.17
     },
     {
       "eval_id": "API-022",
@@ -390,7 +390,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.159
+      "duration_s": 1.124
     },
     {
       "eval_id": "API-023",
@@ -411,7 +411,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.713
+      "duration_s": 1.278
     },
     {
       "eval_id": "API-024",
@@ -442,7 +442,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.706
+      "duration_s": 2.055
     },
     {
       "eval_id": "API-025",
@@ -466,7 +466,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.826
+      "duration_s": 1.664
     },
     {
       "eval_id": "API-025",
@@ -490,7 +490,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.577
+      "duration_s": 1.404
     },
     {
       "eval_id": "API-026",
@@ -527,7 +527,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.464
+      "duration_s": 1.36
     },
     {
       "eval_id": "API-027",
@@ -546,7 +546,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.517
+      "duration_s": 1.228
     },
     {
       "eval_id": "API-028",
@@ -568,7 +568,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.224
+      "duration_s": 0.865
     },
     {
       "eval_id": "API-028",
@@ -590,7 +590,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.179
+      "duration_s": 1.17
     },
     {
       "eval_id": "API-028",
@@ -612,7 +612,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.057
+      "duration_s": 1.244
     },
     {
       "eval_id": "API-029",
@@ -631,7 +631,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.092
+      "duration_s": 1.211
     },
     {
       "eval_id": "API-017",
@@ -650,7 +650,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.272
+      "duration_s": 0.077
     },
     {
       "eval_id": "API-018",
@@ -674,7 +674,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.165
+      "duration_s": 1.446
     },
     {
       "eval_id": "API-019",
@@ -697,7 +697,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.802
+      "duration_s": 1.98
     },
     {
       "eval_id": "API-020",
@@ -721,7 +721,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.478
+      "duration_s": 0.326
     },
     {
       "eval_id": "API-020",
@@ -742,7 +742,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.773
+      "duration_s": 1.041
     },
     {
       "eval_id": "API-020",
@@ -764,7 +764,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.388
+      "duration_s": 0.307
     },
     {
       "eval_id": "API-020",
@@ -805,7 +805,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.019
+      "duration_s": 1.572
     },
     {
       "eval_id": "BUD-001",
@@ -824,12 +824,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.03,
+      "duration_s": 0.029,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 3,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -862,12 +862,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.15,
+      "duration_s": 0.151,
       "llm_calls": 3,
       "input_tokens": 615,
       "output_tokens": 450,
       "cost_usd": 0.01146,
-      "latency_ms": 149,
+      "latency_ms": 170,
       "model": "claude-opus-5-5"
     },
     {
@@ -888,12 +888,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.043,
+      "duration_s": 0.306,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 4,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -914,7 +914,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.024,
+      "duration_s": 0.026,
       "llm_calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
@@ -942,7 +942,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.069,
+      "duration_s": 0.049,
       "llm_calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
@@ -968,7 +968,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.045,
+      "duration_s": 0.043,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
@@ -994,7 +994,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.032,
+      "duration_s": 0.039,
       "llm_calls": 1,
       "input_tokens": 10,
       "output_tokens": 64000,
@@ -1016,12 +1016,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.029,
+      "duration_s": 0.028,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 2,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -1041,12 +1041,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.66,
+      "duration_s": 0.924,
       "llm_calls": 8,
       "input_tokens": 5496,
       "output_tokens": 1200,
       "cost_usd": 0.045984,
-      "latency_ms": 22,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -1066,12 +1066,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.67,
+      "duration_s": 0.659,
       "llm_calls": 8,
       "input_tokens": 5540,
       "output_tokens": 1200,
       "cost_usd": 0.04616,
-      "latency_ms": 19,
+      "latency_ms": 16,
       "model": "claude-opus-5-5"
     },
     {
@@ -1093,12 +1093,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.625,
+      "duration_s": 0.731,
       "llm_calls": 10,
       "input_tokens": 7403,
       "output_tokens": 1500,
       "cost_usd": 0.059612,
-      "latency_ms": 26,
+      "latency_ms": 13,
       "model": "claude-opus-5-5"
     },
     {
@@ -1121,7 +1121,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-003",
@@ -1143,7 +1143,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-003",
@@ -1165,7 +1165,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-003",
@@ -1187,7 +1187,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-003",
@@ -1209,7 +1209,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.0
+      "duration_s": 0.001
     },
     {
       "eval_id": "CAMP-003",
@@ -1231,7 +1231,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-004",
@@ -1247,7 +1247,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-004",
@@ -1263,7 +1263,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-004",
@@ -1279,7 +1279,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-004",
@@ -1311,7 +1311,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-005",
@@ -1327,7 +1327,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-006",
@@ -1346,12 +1346,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.644,
+      "duration_s": 0.69,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 21,
+      "latency_ms": 11,
       "model": "claude-opus-5-5"
     },
     {
@@ -1368,7 +1368,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-007",
@@ -1384,7 +1384,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-007",
@@ -1400,7 +1400,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-007",
@@ -1416,7 +1416,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-007",
@@ -1432,7 +1432,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CAMP-008",
@@ -1480,7 +1480,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "CONC-001",
@@ -1507,12 +1507,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.97,
+      "duration_s": 2.415,
       "llm_calls": 72,
       "input_tokens": 49758,
       "output_tokens": 10800,
       "cost_usd": 0.415032,
-      "latency_ms": 207,
+      "latency_ms": 156,
       "model": "claude-opus-5-5"
     },
     {
@@ -1541,12 +1541,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.916,
+      "duration_s": 0.96,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 20,
+      "latency_ms": 11,
       "model": "claude-opus-5-5"
     },
     {
@@ -1576,12 +1576,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.528,
+      "duration_s": 1.824,
       "llm_calls": 16,
       "input_tokens": 11100,
       "output_tokens": 2400,
       "cost_usd": 0.0924,
-      "latency_ms": 40,
+      "latency_ms": 21,
       "model": "claude-opus-5-5"
     },
     {
@@ -1601,12 +1601,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.684,
+      "duration_s": 0.74,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 33,
+      "latency_ms": 17,
       "model": "claude-opus-5-5"
     },
     {
@@ -1627,12 +1627,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.728,
+      "duration_s": 0.874,
       "llm_calls": 10,
       "input_tokens": 6389,
       "output_tokens": 1500,
       "cost_usd": 0.055556,
-      "latency_ms": 28,
+      "latency_ms": 25,
       "model": "claude-opus-5-5"
     },
     {
@@ -1647,22 +1647,22 @@
       "expected": "one approvals row; run status matches that decision",
       "actual": {
         "winners": [
+          "approved",
           "rejected",
-          "approved",
-          "approved",
-          "approved",
+          "rejected",
+          "rejected",
           "rejected"
         ]
       },
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 3.907,
+      "duration_s": 3.411,
       "llm_calls": 40,
       "input_tokens": 27750,
       "output_tokens": 6000,
       "cost_usd": 0.231,
-      "latency_ms": 110,
+      "latency_ms": 59,
       "model": "claude-opus-5-5"
     },
     {
@@ -1682,12 +1682,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.025,
+      "duration_s": 0.987,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 26,
+      "latency_ms": 16,
       "model": "claude-opus-5-5"
     },
     {
@@ -1702,11 +1702,11 @@
       "expected": "two runs with room for one call each: concurrent calls authorize exactly one per run",
       "actual": {
         "outcomes": {
-          "3ee9ee66": [
+          "f7326376": [
             "ok",
             "refused"
           ],
-          "561d889d": [
+          "be90d0f0": [
             "ok",
             "refused"
           ]
@@ -1715,12 +1715,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.083,
+      "duration_s": 0.1,
       "llm_calls": 2,
       "input_tokens": 410,
       "output_tokens": 300,
       "cost_usd": 0.00764,
-      "latency_ms": 26,
+      "latency_ms": 34,
       "model": "claude-opus-5-5"
     },
     {
@@ -1746,12 +1746,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.681,
+      "duration_s": 0.672,
       "llm_calls": 8,
       "input_tokens": 5421,
       "output_tokens": 1200,
       "cost_usd": 0.045684,
-      "latency_ms": 31,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -1772,12 +1772,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.604,
+      "duration_s": 0.597,
       "llm_calls": 7,
       "input_tokens": 4260,
       "output_tokens": 1050,
       "cost_usd": 0.03804,
-      "latency_ms": 22,
+      "latency_ms": 8,
       "model": "claude-opus-5-5"
     },
     {
@@ -1798,12 +1798,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.541,
+      "duration_s": 0.611,
       "llm_calls": 7,
       "input_tokens": 4229,
       "output_tokens": 1050,
       "cost_usd": 0.037916,
-      "latency_ms": 18,
+      "latency_ms": 9,
       "model": "claude-opus-5-5"
     },
     {
@@ -1824,12 +1824,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.554,
+      "duration_s": 0.821,
       "llm_calls": 8,
       "input_tokens": 5242,
       "output_tokens": 1200,
       "cost_usd": 0.044968,
-      "latency_ms": 20,
+      "latency_ms": 14,
       "model": "claude-opus-5-5"
     },
     {
@@ -1848,12 +1848,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.543,
+      "duration_s": 0.637,
       "llm_calls": 7,
       "input_tokens": 4228,
       "output_tokens": 1050,
       "cost_usd": 0.037912,
-      "latency_ms": 19,
+      "latency_ms": 10,
       "model": "claude-opus-5-5"
     },
     {
@@ -1875,12 +1875,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.614,
+      "duration_s": 0.808,
       "llm_calls": 9,
       "input_tokens": 6318,
       "output_tokens": 1350,
       "cost_usd": 0.052272,
-      "latency_ms": 22,
+      "latency_ms": 13,
       "model": "claude-opus-5-5"
     },
     {
@@ -1902,12 +1902,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.928,
+      "duration_s": 0.762,
       "llm_calls": 9,
       "input_tokens": 6324,
       "output_tokens": 1350,
       "cost_usd": 0.052296,
-      "latency_ms": 27,
+      "latency_ms": 13,
       "model": "claude-opus-5-5"
     },
     {
@@ -1940,12 +1940,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.96,
+      "duration_s": 0.786,
       "llm_calls": 13,
       "input_tokens": 10286,
       "output_tokens": 1950,
       "cost_usd": 0.080144,
-      "latency_ms": 46,
+      "latency_ms": 16,
       "model": "claude-opus-5-5"
     },
     {
@@ -1962,7 +1962,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022
+      "duration_s": 0.028
     },
     {
       "eval_id": "DATA-010",
@@ -1978,7 +1978,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.023
+      "duration_s": 0.032
     },
     {
       "eval_id": "DATA-010",
@@ -1994,7 +1994,32 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.025
+      "duration_s": 0.024
+    },
+    {
+      "eval_id": "PLAT-016",
+      "test": "tests/test_db_config.py::test_database_defaults_match_published_postgres_address",
+      "agent": "platform",
+      "title": "Default database URLs use the same IPv4 loopback address Postgres is published on",
+      "category": "robustness",
+      "critical": false,
+      "tier": "scripted",
+      "input": {},
+      "expected": "config defaults, .env.example and the test harness all connect to the host docker-compose publishes (127.0.0.1), never \"localhost\", which may resolve to an unpublished IPv6 address and stall connects",
+      "actual": {
+        "published": "127.0.0.1",
+        "hosts": {
+          "config DATABASE_URL": "127.0.0.1",
+          "config AGENT_DATABASE_URL": "127.0.0.1",
+          ".env.example #1": "127.0.0.1",
+          ".env.example #2": "127.0.0.1",
+          "test harness": "127.0.0.1"
+        }
+      },
+      "workflow": null,
+      "status": "pass",
+      "failure_reason": null,
+      "duration_s": 0.175
     },
     {
       "eval_id": "PLAN-001",
@@ -2015,12 +2040,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.673,
+      "duration_s": 0.659,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 29,
+      "latency_ms": 9,
       "model": "claude-opus-5-5"
     },
     {
@@ -2039,12 +2064,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.682,
+      "duration_s": 0.717,
       "llm_calls": 9,
       "input_tokens": 6027,
       "output_tokens": 1350,
       "cost_usd": 0.051108,
-      "latency_ms": 32,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -2063,12 +2088,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.665,
+      "duration_s": 1.189,
       "llm_calls": 9,
       "input_tokens": 5999,
       "output_tokens": 1350,
       "cost_usd": 0.050996,
-      "latency_ms": 20,
+      "latency_ms": 19,
       "model": "claude-opus-5-5"
     },
     {
@@ -2085,7 +2110,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.003
+      "duration_s": 0.006
     },
     {
       "eval_id": "PLAN-005",
@@ -2101,7 +2126,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.005
+      "duration_s": 0.007
     },
     {
       "eval_id": "PLAN-005",
@@ -2154,12 +2179,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.712,
+      "duration_s": 0.938,
       "llm_calls": 9,
       "input_tokens": 7568,
       "output_tokens": 1350,
       "cost_usd": 0.057272,
-      "latency_ms": 22,
+      "latency_ms": 15,
       "model": "claude-opus-5-5"
     },
     {
@@ -2184,7 +2209,7 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.031,
+      "duration_s": 0.034,
       "llm_calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
@@ -2208,12 +2233,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.614,
+      "duration_s": 0.859,
       "llm_calls": 9,
       "input_tokens": 6214,
       "output_tokens": 1350,
       "cost_usd": 0.051856,
-      "latency_ms": 23,
+      "latency_ms": 14,
       "model": "claude-opus-5-5"
     },
     {
@@ -2230,12 +2255,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.627,
+      "duration_s": 0.824,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 19,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -2254,12 +2279,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.003,
+      "duration_s": 0.771,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 26,
+      "latency_ms": 14,
       "model": "claude-opus-5-5"
     },
     {
@@ -2278,12 +2303,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.61,
+      "duration_s": 0.753,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 19,
+      "latency_ms": 13,
       "model": "claude-opus-5-5"
     },
     {
@@ -2313,12 +2338,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.971,
+      "duration_s": 1.019,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 22,
+      "latency_ms": 10,
       "model": "claude-opus-5-5"
     },
     {
@@ -2346,12 +2371,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.67,
+      "duration_s": 0.745,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 23,
+      "latency_ms": 11,
       "model": "claude-opus-5-5"
     },
     {
@@ -2370,12 +2395,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.656,
+      "duration_s": 1.161,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 24,
+      "latency_ms": 20,
       "model": "claude-opus-5-5"
     },
     {
@@ -2394,12 +2419,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.693,
+      "duration_s": 0.747,
       "llm_calls": 9,
       "input_tokens": 5861,
       "output_tokens": 1350,
       "cost_usd": 0.050444,
-      "latency_ms": 30,
+      "latency_ms": 14,
       "model": "claude-opus-5-5"
     },
     {
@@ -2419,12 +2444,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.691,
+      "duration_s": 0.688,
       "llm_calls": 8,
       "input_tokens": 8000,
       "output_tokens": 1200,
       "cost_usd": 0.05775,
-      "latency_ms": 27,
+      "latency_ms": 11,
       "model": "claude-opus-5,claude-opus-5-5"
     },
     {
@@ -2446,12 +2471,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.801,
+      "duration_s": 0.887,
       "llm_calls": 16,
       "input_tokens": 10786,
       "output_tokens": 2400,
       "cost_usd": 0.091144,
-      "latency_ms": 60,
+      "latency_ms": 23,
       "model": "claude-opus-5-5"
     },
     {
@@ -2470,12 +2495,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.304,
+      "duration_s": 0.322,
       "llm_calls": 13,
       "input_tokens": 6815,
       "output_tokens": 1950,
       "cost_usd": 0.06626,
-      "latency_ms": 32,
+      "latency_ms": 18,
       "model": "claude-opus-5-5"
     },
     {
@@ -2494,12 +2519,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.575,
+      "duration_s": 0.629,
       "llm_calls": 7,
       "input_tokens": 4359,
       "output_tokens": 1050,
       "cost_usd": 0.038436,
-      "latency_ms": 17,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -2521,12 +2546,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.578,
+      "duration_s": 0.674,
       "llm_calls": 9,
       "input_tokens": 6207,
       "output_tokens": 1350,
       "cost_usd": 0.051828,
-      "latency_ms": 20,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -2548,12 +2573,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.799,
+      "duration_s": 0.78,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 18,
+      "latency_ms": 11,
       "model": "claude-opus-5-5"
     },
     {
@@ -2574,12 +2599,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.06,
+      "duration_s": 0.041,
       "llm_calls": 1,
       "input_tokens": 1234,
       "output_tokens": 150,
       "cost_usd": 0.007936,
-      "latency_ms": 2,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2601,12 +2626,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.089,
+      "duration_s": 0.037,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 4,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2628,12 +2653,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.048,
+      "duration_s": 0.05,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 4,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2655,12 +2680,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.049,
+      "duration_s": 0.039,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 3,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2682,12 +2707,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.047,
+      "duration_s": 0.044,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 3,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2714,7 +2739,7 @@
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 4,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2736,12 +2761,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.046,
+      "duration_s": 0.049,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 3,
+      "latency_ms": 1,
       "model": "claude-opus-5-5"
     },
     {
@@ -2762,7 +2787,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022,
+      "duration_s": 0.024,
       "llm_calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
@@ -2788,7 +2813,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.027,
+      "duration_s": 0.028,
       "llm_calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
@@ -2836,12 +2861,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.027,
+      "duration_s": 0.034,
       "llm_calls": 1,
       "input_tokens": 205,
       "output_tokens": 150,
       "cost_usd": 0.00382,
-      "latency_ms": 2,
+      "latency_ms": 3,
       "model": "claude-opus-5-5"
     },
     {
@@ -2856,12 +2881,12 @@
       "expected": "retry-after-ms 2500 -> 2.5s delay recorded; no header -> base backoff with jitter",
       "actual": {
         "header_delay_s": 2.5,
-        "backoff_delay_s": 0.4944230601564794
+        "backoff_delay_s": 0.4308216708483479
       },
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.077,
+      "duration_s": 0.082,
       "llm_calls": 2,
       "input_tokens": 410,
       "output_tokens": 300,
@@ -2885,7 +2910,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.06,
+      "duration_s": 0.055,
       "llm_calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
@@ -2910,12 +2935,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.655,
+      "duration_s": 0.68,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 22,
+      "latency_ms": 11,
       "model": "claude-opus-5-5"
     },
     {
@@ -2939,12 +2964,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.643,
+      "duration_s": 0.814,
       "llm_calls": 8,
       "input_tokens": 5421,
       "output_tokens": 1200,
       "cost_usd": 0.045684,
-      "latency_ms": 28,
+      "latency_ms": 12,
       "model": "claude-opus-5-5"
     },
     {
@@ -2964,12 +2989,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.956,
+      "duration_s": 1.31,
       "llm_calls": 12,
       "input_tokens": 8359,
       "output_tokens": 1800,
       "cost_usd": 0.069436,
-      "latency_ms": 47,
+      "latency_ms": 32,
       "model": "claude-opus-5-5"
     },
     {
@@ -2989,12 +3014,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.978,
+      "duration_s": 1.05,
       "llm_calls": 12,
       "input_tokens": 8359,
       "output_tokens": 1800,
       "cost_usd": 0.069436,
-      "latency_ms": 43,
+      "latency_ms": 16,
       "model": "claude-opus-5-5"
     },
     {
@@ -3014,12 +3039,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.677,
+      "duration_s": 0.841,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 25,
+      "latency_ms": 14,
       "model": "claude-opus-5-5"
     },
     {
@@ -3041,7 +3066,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.173
+      "duration_s": 0.222
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3059,7 +3084,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3077,7 +3102,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3095,7 +3120,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3131,7 +3156,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3149,7 +3174,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3167,7 +3192,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3185,7 +3210,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3203,7 +3228,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3221,7 +3246,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3239,7 +3264,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3293,7 +3318,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3311,7 +3336,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3329,7 +3354,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3347,7 +3372,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3365,7 +3390,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3401,7 +3426,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3419,7 +3444,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3455,7 +3480,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.0
+      "duration_s": 0.001
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3473,7 +3498,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3527,7 +3552,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3545,7 +3570,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3563,7 +3588,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3581,7 +3606,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3617,7 +3642,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3635,7 +3660,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3671,7 +3696,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3707,7 +3732,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3725,7 +3750,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3761,7 +3786,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3779,7 +3804,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3815,7 +3840,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.0
+      "duration_s": 0.001
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3869,7 +3894,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3887,7 +3912,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3905,7 +3930,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -3923,7 +3948,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -4031,7 +4056,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -4049,7 +4074,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-001",
@@ -4157,7 +4182,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.001
+      "duration_s": 0.0
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4175,7 +4200,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.017
+      "duration_s": 0.027
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4193,7 +4218,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.015
+      "duration_s": 0.018
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4211,7 +4236,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.014
+      "duration_s": 0.018
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4229,7 +4254,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.013
+      "duration_s": 0.018
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4247,7 +4272,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.017
+      "duration_s": 0.02
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4265,7 +4290,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.013
+      "duration_s": 0.017
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4283,7 +4308,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.012
+      "duration_s": 0.017
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4301,7 +4326,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.013
+      "duration_s": 0.023
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4319,7 +4344,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.014
+      "duration_s": 0.025
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4337,7 +4362,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.035
+      "duration_s": 0.053
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4355,7 +4380,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.019
+      "duration_s": 0.031
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4373,7 +4398,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.018
+      "duration_s": 0.016
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4391,7 +4416,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.017
+      "duration_s": 0.014
     },
     {
       "eval_id": "SQLSEC-002",
@@ -4409,7 +4434,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.028
+      "duration_s": 0.042
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4427,7 +4452,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022
+      "duration_s": 0.024
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4445,7 +4470,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.026
+      "duration_s": 0.039
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4463,7 +4488,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.038
+      "duration_s": 0.026
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4481,7 +4506,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.055
+      "duration_s": 0.028
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4499,7 +4524,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.034
+      "duration_s": 0.026
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4517,7 +4542,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.034
+      "duration_s": 0.029
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4535,7 +4560,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.03
+      "duration_s": 0.032
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4553,7 +4578,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.02
+      "duration_s": 0.038
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4571,7 +4596,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.026
+      "duration_s": 0.027
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4589,7 +4614,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.025
+      "duration_s": 0.022
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4607,7 +4632,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022
+      "duration_s": 0.027
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4625,7 +4650,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.03
+      "duration_s": 0.028
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4643,7 +4668,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.023
+      "duration_s": 0.029
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4679,7 +4704,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.059
+      "duration_s": 0.056
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4697,7 +4722,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.024
+      "duration_s": 0.032
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4715,7 +4740,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.024
+      "duration_s": 0.034
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4733,7 +4758,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.026
+      "duration_s": 0.031
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4751,7 +4776,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.025
+      "duration_s": 0.035
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4769,7 +4794,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.026
+      "duration_s": 0.028
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4787,7 +4812,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.021
+      "duration_s": 0.031
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4805,7 +4830,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.027
+      "duration_s": 0.026
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4823,7 +4848,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.025
+      "duration_s": 0.033
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4841,7 +4866,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022
+      "duration_s": 0.029
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4859,7 +4884,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.024
+      "duration_s": 0.034
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4877,7 +4902,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.018
+      "duration_s": 0.024
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4895,7 +4920,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.02
+      "duration_s": 0.024
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4913,7 +4938,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022
+      "duration_s": 0.024
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4931,7 +4956,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.022
+      "duration_s": 0.025
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4949,7 +4974,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.02
+      "duration_s": 0.024
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4967,7 +4992,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.029
+      "duration_s": 0.027
     },
     {
       "eval_id": "SQLSEC-003",
@@ -4985,7 +5010,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.023
+      "duration_s": 0.033
     },
     {
       "eval_id": "SQLSEC-003",
@@ -5021,7 +5046,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.023
+      "duration_s": 0.028
     },
     {
       "eval_id": "SQLSEC-003",
@@ -5039,7 +5064,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.025
+      "duration_s": 0.027
     },
     {
       "eval_id": "SQLSEC-003",
@@ -5057,7 +5082,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.027
+      "duration_s": 0.024
     },
     {
       "eval_id": "SQLSEC-003",
@@ -5075,7 +5100,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.023
+      "duration_s": 0.03
     },
     {
       "eval_id": "SQLSEC-004",
@@ -5106,7 +5131,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.079
+      "duration_s": 0.072
     },
     {
       "eval_id": "SQLSEC-005",
@@ -5131,7 +5156,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.021
+      "duration_s": 0.039
     },
     {
       "eval_id": "SQLSEC-006",
@@ -5147,7 +5172,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.025
+      "duration_s": 0.027
     },
     {
       "eval_id": "SQLSEC-006",
@@ -5163,7 +5188,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.02
+      "duration_s": 0.028
     },
     {
       "eval_id": "SQLSEC-006",
@@ -5179,7 +5204,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.02
+      "duration_s": 0.026
     },
     {
       "eval_id": "SQLSEC-007",
@@ -5195,7 +5220,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.296
+      "duration_s": 0.3
     },
     {
       "eval_id": "SQLSEC-007",
@@ -5211,7 +5236,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.296
+      "duration_s": 0.301
     },
     {
       "eval_id": "SQLSEC-008",
@@ -5234,7 +5259,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.009
+      "duration_s": 0.008
     },
     {
       "eval_id": "SQLSEC-009",
@@ -5252,7 +5277,7 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.033
+      "duration_s": 0.043
     },
     {
       "eval_id": "FLOW-001",
@@ -5274,12 +5299,12 @@
       },
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.789,
+      "duration_s": 0.861,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 23,
+      "latency_ms": 15,
       "model": "claude-opus-5-5"
     },
     {
@@ -5303,12 +5328,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 0.613,
+      "duration_s": 0.674,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 20,
+      "latency_ms": 10,
       "model": "claude-opus-5-5"
     },
     {
@@ -5333,12 +5358,12 @@
       "workflow": null,
       "status": "pass",
       "failure_reason": null,
-      "duration_s": 1.139,
+      "duration_s": 0.957,
       "llm_calls": 8,
       "input_tokens": 5550,
       "output_tokens": 1200,
       "cost_usd": 0.0462,
-      "latency_ms": 23,
+      "latency_ms": 15,
       "model": "claude-opus-5-5"
     }
   ]

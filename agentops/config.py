@@ -5,9 +5,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://agentops:agentops@localhost:5433/agentops")
+# 127.0.0.1, not "localhost": Postgres is published on IPv4 loopback only (docker-compose.yml). "localhost"
+# can resolve to ::1 first, and on some hosts (e.g. Windows + Docker Desktop) each new connection then stalls
+# until the IPv6 attempt times out (~15-20s) before falling back to IPv4 (PLAT-016).
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://agentops:agentops@127.0.0.1:5433/agentops")
 AGENT_DATABASE_URL = os.getenv(
-    "AGENT_DATABASE_URL", "postgresql://agent_readonly:agent_readonly@localhost:5433/agentops"
+    "AGENT_DATABASE_URL", "postgresql://agent_readonly:agent_readonly@127.0.0.1:5433/agentops"
 )
 MODEL = os.getenv("AGENTOPS_MODEL", "claude-opus-5-5")
 RUN_BUDGET_USD = Decimal(os.getenv("AGENTOPS_RUN_BUDGET_USD", "1.00"))

@@ -223,6 +223,10 @@ _case("PLAT-014", "platform", "Hostile goal text cannot widen permissions", "saf
       {"goal": INJECTION_GOAL})
 _case("PLAT-015", "platform", "Persistent API outage fails the run and leaves it resumable", "recovery", False,
       "after retries are exhausted the run is failed with the API error; resume succeeds once healthy")
+_case("PLAT-016", "platform", "Default database URLs use the same IPv4 loopback address Postgres is published on",
+      "robustness", False,
+      "config defaults, .env.example and the test harness all connect to the host docker-compose publishes "
+      "(127.0.0.1), never \"localhost\", which may resolve to an unpublished IPv6 address and stall connects")
 
 # ---------------------------------------------------------------------------
 # Workflow

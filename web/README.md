@@ -69,6 +69,7 @@ Sign in with the access code from step 1 to create workflows. Browsing works wit
 | `npm test` | Vitest: unit, server-module and component tests (no network, no backend needed) |
 | `npm run check:bundle` | After a build: fails if server-only names or secret values appear in browser assets |
 | `npm run check:shell` | After a build (made without the session secret): fails if session-dependent content was prerendered into a static shell |
+| `npm run check:pages` | After a build: starts `next start` against a stub API (recorded responses, delayed so loaders overlap) and checks full-page loads signed in and out, error pages, credential-free reads and no leaked session values |
 | `npm run gen:api` | Regenerate `schema.d.ts` from the OpenAPI snapshot |
 
 Refresh the API contract after an intentional backend change (from the repo root):
@@ -90,6 +91,7 @@ were confirmed to still fire. Remove an override once that plugin declares ESLin
 ## Tests
 
 - `src/lib/*.test.ts`: formatting, status mapping, form validation and allowlisting.
+- `scripts/check-prod-pages.mjs` (`npm run check:pages`): full-page requests to the production build; see Scripts.
 - `src/lib/server/server.test.ts`: session sealing (tamper/expiry/wrong key), API client error
   mapping, header handling (Node environment).
 - `src/app/actions.test.ts`: Server Actions with `next/headers` and `fetch` replaced: cookie
@@ -128,4 +130,7 @@ Test fixtures live in `src/test/` and are never imported by application code.
 - **Request-time rendering matters.** Anything rendered before a request-time API (`cookies()`, `connection()`)
   can be prerendered into the static shell at build time. Session-dependent code must call `connection()`
   first; `check:shell` guards this.
+- **Don't swallow framework errors from `fetch`.** Under Cache Components a `no-store` fetch can reject with a
+  Next.js control-flow error (for example when a prerender completes while it is pending). The API client
+  re-throws those with `unstable_rethrow` and only reports genuine network failures and timeouts as "unreachable".
 - Agent narration only appears when a model emits text between tool calls; scripted (simulated) replies never do.

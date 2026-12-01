@@ -9,7 +9,7 @@ import psycopg
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-ADMIN_URL = os.environ.get("AGENTOPS_TEST_ADMIN_URL", "postgresql://agentops:agentops@localhost:5433/agentops")
+ADMIN_URL = os.environ.get("AGENTOPS_TEST_ADMIN_URL", "postgresql://agentops:agentops@127.0.0.1:5433/agentops")
 TEST_DB = "agentops_test"
 HOST = ADMIN_URL.split("@", 1)[1].rsplit("/", 1)[0]
 

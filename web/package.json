@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "check:bundle": "node scripts/check-client-bundle.mjs",
-    "check:shell": "node scripts/check-static-shell.mjs"
+    "check:shell": "node scripts/check-static-shell.mjs",
+    "check:pages": "node scripts/check-prod-pages.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

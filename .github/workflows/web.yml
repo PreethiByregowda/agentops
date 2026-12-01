@@ -46,3 +46,6 @@ jobs:
         run: npm run build
       - name: Static shell check
         run: npm run check:shell
+      # Full-page requests to the production build, signed in and out, against a stub API (no browser).
+      - name: Production page checks
+        run: npm run check:pages

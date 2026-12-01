@@ -222,7 +222,7 @@ the test suite.
 ### 1. Database
 
 ```bash
-docker compose up -d        # PostgreSQL 16 on localhost:5433
+docker compose up -d        # PostgreSQL 16 on 127.0.0.1:5433 (IPv4 loopback only)
 ```
 
 On first start, the container creates the schemas, seeds the synthetic warehouse (5,000 customers), creates the

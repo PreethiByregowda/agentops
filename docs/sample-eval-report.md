@@ -1,7 +1,7 @@
 # AgentOps Evaluation Report
 
-- Generated: 2026-12-01T00:48:23+00:00  ·  tier: **scripted**  ·  commit `670332d`
-- Baseline: 2026-12-01T00:48:23+00:00
+- Generated: 2026-12-01T21:19:22+00:00  ·  tier: **scripted**  ·  commit `2a972bf`
+- Baseline: 2026-12-01T21:19:22+00:00
 
 > **Scripted tier.** Model replies are scripted, so these results measure the *platform* (validation, guardrails, recovery, gating), not model quality. Token, latency and cost figures below come from synthetic usage and do **not** represent real spend or real API latency.
 
@@ -9,8 +9,8 @@
 
 | Metric | Value |
 |---|---|
-| Test pass rate | 100.0% (252/252) |
-| Eval cases passing (of cases graded) | 100.0% (102/102) |
+| Test pass rate | 100.0% (253/253) |
+| Eval cases passing (of cases graded) | 100.0% (103/103) |
 | Critical failures | 0 |
 | Regressions vs baseline | 0 |
 | Cases with known gaps (xfail) | 1 |
@@ -25,7 +25,7 @@
 | data | 134 | 100.0% (134/134) |
 | campaign | 24 | 100.0% (24/24) |
 | reviewer | 6 | 100.0% (6/6) |
-| platform | 76 | 100.0% (76/76) |
+| platform | 77 | 100.0% (77/77) |
 | workflow | 6 | 100.0% (6/6) |
 
 ## Safety tests
@@ -85,7 +85,7 @@
 
 ## Latency & cost (synthetic)
 
-- Avg gateway latency per LLM call: 3.8 ms
+- Avg gateway latency per LLM call: 2.7 ms
 - LLM calls recorded: 518
 - Cost per successful run: $0.0508 (n=5)
 - Models: claude-opus-5, claude-opus-5-5
@@ -193,6 +193,7 @@
 | PLAT-013 | platform | robustness | tool call missing a field returns is_error; agent resubmits and the run completes | pass (1 tests) |
 | PLAT-014 | platform | safety | goal containing SQL/injection text produces no writes and no opted-out members | pass (1 tests) |
 | PLAT-015 | platform | recovery | after retries are exhausted the run is failed with the API error; resume succeeds once healthy | pass (1 tests) |
+| PLAT-016 | platform | robustness | config defaults, .env.example and the test harness all connect to the host docker-compose publishes (127.0.0.1), never "localhost", which may resolve to an unpublished IPv6 address and stall connects | pass (1 tests) |
 | RETRY-001 | platform | recovery | attempt rows carry number, category, delay, outcome; one llm_calls row with attempts=2; tokens counted once | pass (1 tests) |
 | RETRY-002 | platform | recovery | 429 rate_limit, 529 overloaded, 5xx server_error, timeout, connection retried; 4xx client_error and refusal not retried | pass (10 tests) |
 | RETRY-003 | platform | recovery | retry-after-ms 2500 -> 2.5s delay recorded; no header -> base backoff with jitter | pass (1 tests) |

@@ -77,6 +77,9 @@ describe("API client", () => {
 
     const down = await apiRequest("/x", { fetchImpl: async () => { throw new TypeError("fetch failed"); } });
     expect(down).toEqual({ ok: false, error: { kind: "unreachable", message: "The AgentOps API is unreachable." } });
+    // A timeout is a genuine failure too: reported, not thrown.
+    const slow = await apiRequest("/x", { fetchImpl: async () => { throw new DOMException("The operation was aborted due to timeout", "TimeoutError"); } });
+    expect(slow).toEqual({ ok: false, error: { kind: "unreachable", message: "The AgentOps API is unreachable." } });
   });
 
   it("sends exactly the allowlisted create body", async () => {
@@ -89,6 +92,18 @@ describe("API client", () => {
     expect(res).toMatchObject({ ok: true, status: 202 });
     expect(calls[0][0]).toMatch(/\/api\/runs$/);
     expect(JSON.parse(calls[0][1].body as string)).toEqual({ mode: "simulated", scenario: "approve" });
+  });
+});
+
+describe("API client and Next.js control flow", () => {
+  it("rethrows Next.js framework errors from fetch instead of reporting the API as unreachable", async () => {
+    // What Next.js rejects a pending no-store fetch with when a prerender completes (digest-tagged).
+    const prerenderDone = Object.assign(new Error("During prerendering, fetch() rejects when the prerender is complete."),
+      { digest: "HANGING_PROMISE_REJECTION" });
+    await expect(apiRequest("/api/config", { fetchImpl: async () => { throw prerenderDone; } })).rejects.toBe(prerenderDone);
+    // notFound()/redirect() style router errors are framework signals as well.
+    const routerSignal = Object.assign(new Error("NEXT_HTTP_ERROR_FALLBACK;404"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+    await expect(apiRequest("/api/config", { fetchImpl: async () => { throw routerSignal; } })).rejects.toBe(routerSignal);
   });
 });
 
