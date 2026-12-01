@@ -2,6 +2,7 @@ import "server-only";
 
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 import { secureCookies, sessionSecret } from "./env";
 
@@ -49,9 +50,14 @@ export function unseal(value: string | undefined, secret: string, nowMs = Date.n
 }
 
 export async function getSession(): Promise<Session | null> {
+  // Defer to request time BEFORE anything else. Under Cache Components, an early return here (e.g.
+  // no secret at build time) made the signed-out header part of the prerendered static shell, which
+  // then mismatched signed-in requests (React hydration error #418). The clock read for expiry must
+  // also happen at request time.
+  await connection();
   const secret = sessionSecret();
   if (!secret) return null;
-  return unseal((await cookies()).get(SESSION_COOKIE)?.value, secret);
+  return unseal((await cookies()).get(SESSION_COOKIE)?.value, secret, Date.now());
 }
 
 export async function setSession(session: Session): Promise<void> {

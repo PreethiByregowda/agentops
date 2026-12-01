@@ -14,6 +14,7 @@ Concurrency model:
 """
 import hashlib
 import json
+import logging
 import os
 import socket
 import threading
@@ -29,6 +30,7 @@ MAX_REVISIONS = 1
 MAX_GOAL_CHARS = 2000
 DESTINATION = "mock_crm"  # internal destination table; nothing leaves the platform
 EXECUTABLE = ("queued", "running", "failed")
+log = logging.getLogger("agentops.orchestrator")
 
 
 class WorkflowError(Exception):
@@ -203,19 +205,56 @@ def _lock_run(run_id) -> dict:
     return run
 
 
-def decide(run_id: str, approved: bool, by: str, note: str | None = None) -> None:
+def decide(run_id: str, approved: bool, by: str, note: str | None = None,
+           expected_hash: str | None = None) -> None:
+    """Record a human decision. With `expected_hash`, the decision applies only if the run's content
+    still hashes to it, checked inside the row lock, so a person can only approve what they reviewed.
+    (The CLI omits it and behaves as before.)"""
     with db.platform().transaction():
         run = _lock_run(run_id)  # concurrent decisions serialize here; only the first sees awaiting_approval
         if run["status"] != "awaiting_approval":
             raise WorkflowError(f"Run is {run['status']}, not awaiting_approval")
+        current = content_hash(run["state"])
+        if expected_hash is not None and expected_hash != current:
+            raise WorkflowError("The audience or campaign changed since it was reviewed; reload and review it again")
         db.q("""INSERT INTO platform.approvals (run_id, decision, decided_by, note, content_hash)
                 VALUES (%s,%s,%s,%s,%s)""",
-             (run_id, "approved" if approved else "rejected", by, note, content_hash(run["state"])))
+             (run_id, "approved" if approved else "rejected", by, note, current))
         _update(run_id, status="approved" if approved else "rejected")
 
 
-def activate(run_id: str, emit) -> dict:
-    """Reverse-ETL sync: diff the audience against what the destination already has."""
+def _audit_unsuccessful_activation(run_id, by: str | None, outcome: str, reason: str) -> None:
+    """Durably record a refused/failed activation attempt. Runs after the activation transaction has
+    rolled back (or committed an invalidation). Never masks the original error."""
+    try:
+        if db.q1("SELECT 1 AS ok FROM platform.runs WHERE run_id = %s", (run_id,)):
+            db.q("""INSERT INTO platform.activation_attempts (run_id, attempted_by, outcome, reason)
+                    VALUES (%s, %s, %s, %s)""", (run_id, by, outcome, reason[:500]))
+    except Exception:
+        log.exception("could not record %s activation attempt for %s", outcome, run_id)
+
+
+def activate(run_id: str, emit, by: str | None = None) -> dict:
+    """Reverse-ETL sync to the mock destination, recorded with the activating principal.
+
+    Every attempt is audited in platform.activation_attempts: a success inside the sync transaction
+    (atomically with the sync row), a refusal or failure after the transaction is gone. A failure
+    rolls the whole sync back (membership and sync row), so retrying is safe.
+    (The CLI omits `by` and behaves as before.)
+    """
+    try:
+        added, removed, unchanged = _activate(run_id, by)
+    except WorkflowError as e:
+        _audit_unsuccessful_activation(run_id, by, "refused", str(e))
+        raise
+    except Exception as e:
+        _audit_unsuccessful_activation(run_id, by, "failed", type(e).__name__)  # class only: no raw error text
+        raise
+    emit("activation", "info", f"{DESTINATION}: +{added} added, -{removed} removed, {unchanged} unchanged")
+    return get_run(run_id)
+
+
+def _activate(run_id: str, by: str | None) -> tuple[int, int, int]:
     invalidated = False
     with db.platform().transaction():
         run = _lock_run(run_id)  # concurrent activations of this run serialize; later ones see 'activated'
@@ -249,13 +288,13 @@ def activate(run_id: str, emit) -> dict:
                         "INSERT INTO platform.audience_members (audience_name, destination, customer_id) "
                         "VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
                         [(name, DESTINATION, cid) for cid in added])
-            db.q("""INSERT INTO platform.syncs (run_id, audience_name, destination, added, removed, unchanged, status)
-                    VALUES (%s,%s,%s,%s,%s,%s,'success')""",
-                 (run_id, name, DESTINATION, len(added), len(removed), len(current & existing)))
+            sync = db.q1("""INSERT INTO platform.syncs
+                            (run_id, audience_name, destination, added, removed, unchanged, status, activated_by)
+                            VALUES (%s,%s,%s,%s,%s,%s,'success',%s) RETURNING id""",
+                         (run_id, name, DESTINATION, len(added), len(removed), len(current & existing), by))
+            db.q("""INSERT INTO platform.activation_attempts (run_id, attempted_by, outcome, sync_id)
+                    VALUES (%s, %s, 'succeeded', %s)""", (run_id, by, sync["id"]))
             _update(run_id, status="activated")
     if invalidated:
         raise WorkflowError("Audience or campaign changed after approval; re-approval required")
-
-    emit("activation", "info",
-         f"{DESTINATION}: +{len(added)} added, -{len(removed)} removed, {len(current & existing)} unchanged")
-    return get_run(run_id)
+    return len(added), len(removed), len(current & existing)

@@ -67,6 +67,15 @@ Phase 2.2 findings fixed here:
 
 ## Approvals and activation
 
+- **Approvals bind to reviewed content.** `approve` must carry the hash of the content the reviewer saw; it is
+  checked inside the run-row lock (API-022). Activation re-checks the latest approval's hash against the current
+  content inside the same lock, and is refused after a rejection, without an approval, or on any mismatch
+  (API-028, including direct database tampering of the run status).
+- **Identity is never taken from input.** `decided_by`, `syncs.activated_by` and `activation_attempts.attempted_by`
+  all come from the authenticated principal (API-004, API-027).
+- **Durable, append-only audit.** Decisions, syncs and every activation attempt (succeeded/refused/failed) are
+  written by the orchestrator in the database, and triggers reject `UPDATE`/`DELETE` on those tables (API-024).
+
 - Agents have **no write tools**. Activation is a platform stage that runs only after a
   human decision.
 - An approval records a SHA-256 of the audience SQL and the campaign. Activation recomputes it
@@ -115,4 +124,6 @@ See [API.md](API.md). In short:
 | Model text in responses | Model-authored text is returned verbatim. It can't contain masked contact details, but could repeat unmasked columns it saw (e.g. first names). Clients must render it as plain text. |
 | Shared client IP behind the web server | FastAPI sees all browser traffic as the Next.js server's IP, so per-IP limits become global. In particular, 10 wrong codes from anyone lock out sign-in for everyone for 10 minutes. Fix: forward a verified client IP and enable `AGENTOPS_TRUST_PROXY` (deployment decision; not enabled). |
 | No Content-Security-Policy | The web app sets basic security headers but no nonce-based CSP yet. |
+| No separation of duties | One principal can create, approve and activate the same run (a deliberate demo choice: there is one demo access code). A production deployment should require a different approver and/or activator. |
+| Audit durability needs the database | A failed activation is audited after its rollback; if the database itself is unreachable, that audit write can fail too (logged, never masking the original error). |
 | Single tenant | One `agent_readonly` role for everything. Multi-tenant isolation (RLS or per-tenant roles) isn't built. |

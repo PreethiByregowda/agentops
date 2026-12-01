@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { RunExecutionView } from "@/components/run/RunExecutionView";
 import { CardSkeleton, Notice, Skeleton } from "@/components/ui";
 import { isRunId } from "@/lib/run-id";
+import { activateRunAction, approveRunAction, rejectRunAction } from "@/app/run-actions";
 import { getRun, getTimeline } from "@/lib/server/agentops";
+import { getSession } from "@/lib/server/session";
 
 export const metadata = { title: "Workflow execution · AgentOps" };
 
@@ -24,7 +26,7 @@ export default function RunPage({ params }: PageProps<"/runs/[id]">) {
 async function RunLoader({ params }: { params: PageProps<"/runs/[id]">["params"] }) {
   const { id } = await params;
   if (!isRunId(id)) notFound();
-  const [detail, timeline] = await Promise.all([getRun(id), getTimeline(id)]);
+  const [detail, timeline, session] = await Promise.all([getRun(id), getTimeline(id), getSession()]);
   if (!detail.ok && detail.error.kind === "http" && detail.error.status === 404) notFound();
   if (!detail.ok || !timeline.ok) {
     const failure = !detail.ok ? detail.error : !timeline.ok ? timeline.error : null;
@@ -36,7 +38,12 @@ async function RunLoader({ params }: { params: PageProps<"/runs/[id]">["params"]
       </Notice>
     );
   }
-  return <RunExecutionView initialDetail={detail.data} initialTimeline={timeline.data} />;
+  // Only the principal (never the access code) reaches the client; the actions re-check the session.
+  return (
+    <RunExecutionView initialDetail={detail.data} initialTimeline={timeline.data}
+      principal={session?.principal ?? null}
+      actions={session ? { approve: approveRunAction, reject: rejectRunAction, activate: activateRunAction } : null} />
+  );
 }
 
 function RunSkeleton() {

@@ -43,8 +43,23 @@ class CreateRunRequest(Strict):
         return self
 
 
-class DecisionRequest(Strict):
+class ApproveRequest(Strict):
+    # The hash of the content (audience SQL + campaign) the reviewer saw: GET /api/runs/{id} -> content_hash.
+    # The approval applies only if the run's content still matches it.
+    expected_content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     note: str | None = Field(default=None, max_length=500)
+
+
+class RejectRequest(Strict):
+    reason: str = Field(min_length=1, max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("a rejection reason is required")
+        return v
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +136,18 @@ class Approval(Strict):
     matches_current_content: bool
 
 
+class Decision(Strict):
+    decision: str
+    decided_by: str
+    note: str | None            # approval note, or the rejection reason
+    decided_at: datetime
+    content_hash_prefix: str
+    matches_current_content: bool
+    # current: the decision in force; superseded: a later decision exists;
+    # invalidated: an approval whose content changed afterwards (can never authorize activation)
+    state: Literal["current", "superseded", "invalidated"]
+
+
 class Sync(Strict):
     destination: str
     audience_name: str
@@ -129,6 +156,14 @@ class Sync(Strict):
     unchanged: int
     status: str
     synced_at: datetime
+    activated_by: str | None = None   # null for syncs made outside the API (CLI) or before F3
+
+
+class ActivationAttempt(Strict):
+    attempted_by: str | None
+    outcome: Literal["succeeded", "refused", "failed"]
+    reason: str | None          # refusal reason, or the failure's error class
+    attempted_at: datetime
 
 
 class RunDetail(Strict):
@@ -154,6 +189,11 @@ class RunDetail(Strict):
     policy: PolicyChecks | None
     approval: Approval | None
     sync: Sync | None
+    # F3: the content a decision applies to, and the complete audit history (oldest first).
+    content_hash: str | None
+    decisions: list[Decision]
+    syncs: list[Sync]
+    activation_attempts: list[ActivationAttempt]
 
 
 class TimelineItem(Strict):

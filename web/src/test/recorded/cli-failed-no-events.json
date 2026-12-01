@@ -22,7 +22,11 @@
   "reviews": [],
   "policy": null,
   "approval": null,
-  "sync": null
+  "sync": null,
+  "content_hash": null,
+  "decisions": [],
+  "syncs": [],
+  "activation_attempts": []
  },
  "timeline": {
   "run_id": "9db6dea9-d63a-451c-8e88-71dfe79d421f",

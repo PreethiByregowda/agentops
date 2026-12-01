@@ -16,7 +16,7 @@ from .. import config, db, gateway, orchestrator, tools
 from . import runs, schemas
 
 _REDACTIONS = ((tools._EMAIL_RE, "[redacted email]"), (tools._PHONE_RE, "[redacted phone]"))
-_NO_REDACT = {"run_id", "id"}
+_NO_REDACT = {"run_id", "id", "content_hash", "content_hash_prefix"}
 
 
 def redact(text: str) -> str:
@@ -113,13 +113,29 @@ def run_detail(run: dict) -> schemas.RunDetail:
             content_hash_prefix=(a["content_hash"] or "")[:12],
             matches_current_content=bool(current and a["content_hash"] == current))
 
-    sync = None
-    srow = db.q1("""SELECT destination, audience_name, added, removed, unchanged, status, created_at
-                    FROM platform.syncs WHERE run_id = %s ORDER BY id DESC LIMIT 1""", (run_id,))
-    if srow:
-        sync = schemas.Sync(destination=srow["destination"], audience_name=srow["audience_name"], added=srow["added"],
-                            removed=srow["removed"], unchanged=srow["unchanged"], status=srow["status"],
-                            synced_at=srow["created_at"])
+    current_hash = orchestrator.content_hash(state) if final and "audience" in state else None
+    rows = db.q("""SELECT decision, decided_by, note, created_at, content_hash FROM platform.approvals
+                   WHERE run_id = %s ORDER BY id""", (run_id,))
+    decisions = []
+    for i, r in enumerate(rows):
+        matches = bool(current_hash and r["content_hash"] == current_hash)
+        state_ = ("invalidated" if r["decision"] == "approved" and not matches
+                  else "current" if i == len(rows) - 1 else "superseded")
+        decisions.append(schemas.Decision(
+            decision=r["decision"], decided_by=r["decided_by"], note=r["note"], decided_at=r["created_at"],
+            content_hash_prefix=(r["content_hash"] or "")[:12], matches_current_content=matches, state=state_))
+
+    syncs = [schemas.Sync(destination=s["destination"], audience_name=s["audience_name"], added=s["added"],
+                          removed=s["removed"], unchanged=s["unchanged"], status=s["status"],
+                          synced_at=s["created_at"], activated_by=s["activated_by"])
+             for s in db.q("""SELECT destination, audience_name, added, removed, unchanged, status, created_at,
+                                     activated_by
+                              FROM platform.syncs WHERE run_id = %s ORDER BY id""", (run_id,))]
+    sync = syncs[-1] if syncs else None
+    attempts = [schemas.ActivationAttempt(attempted_by=a["attempted_by"], outcome=a["outcome"], reason=a["reason"],
+                                          attempted_at=a["created_at"])
+                for a in db.q("""SELECT attempted_by, outcome, reason, created_at FROM platform.activation_attempts
+                                 WHERE run_id = %s ORDER BY id""", (run_id,))]
 
     executing = db.q1("""SELECT lease_owner IS NOT NULL AND lease_expires_at > now() AS e
                          FROM platform.runs WHERE run_id = %s""", (run_id,))["e"]
@@ -132,7 +148,8 @@ def run_detail(run: dict) -> schemas.RunDetail:
         committed_usd=float(gateway.committed_spend(run_id)), billed_usd=billed(run_id),
         plan=_pick(schemas.Plan, state["plan"]) if "plan" in state else None,
         audience=_pick(schemas.Audience, state["audience"]) if "audience" in state else None,
-        campaigns=campaigns, reviews=reviews, policy=policy, approval=approval, sync=sync))
+        campaigns=campaigns, reviews=reviews, policy=policy, approval=approval, sync=sync,
+        content_hash=current_hash, decisions=decisions, syncs=syncs, activation_attempts=attempts))
 
 
 # ---------------------------------------------------------------------------

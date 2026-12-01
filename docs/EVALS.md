@@ -131,6 +131,7 @@ Rules of thumb:
 | `test_sql_security.py` | Adversarial SQL against the static policy and, separately, the DB boundary (SQLSEC-*) |
 | `test_concurrency.py` | Concurrent workflows, activations, leases/fencing, approvals, budgets (CONC-*) |
 | `test_api_timeline.py` | Timeline: event kinds, simulated calls never naming a model, in-flight calls clearing after success/failure/timeout/crash, redaction (API-018…021) |
+| `test_api_approval.py` | Decisions bound to reviewed content, rejection reasons, append-only audit history, rollback and retry of failed activation, concurrency, activator identity, no activation without a matching approval, CLI compatibility (API-022…029) |
 | `test_api_contract.py` | The web frontend's OpenAPI snapshot matches the live API schema (API-017) |
 | `test_api.py` | HTTP API: auth, identity-bound decisions, response allowlists, modes, daily cap, rate limits, events, background execution (API-*) |
 | `live/test_live_evals.py` | Real-model quality (opt-in) |
@@ -159,4 +160,5 @@ the whole budget-fit branch). Re-run this whenever you change a safeguard.
 | Lease fencing granularity | Fencing stops a superseded worker before its next model call, not mid-turn. It still runs its in-flight turn's read-only tools and saves that checkpoint (CONC-005); only run-state writes are fenced. See [RELIABILITY.md](RELIABILITY.md#known-limitations). |
 | Server-side fallback (PLAT-009) | The suite verifies the request asks for fallback and that refusals are handled. The fallback runs inside Anthropic's API and can't be exercised offline. |
 | Intermittent hang (unresolved) | During F0, one local full-suite run hung (Postgres idle, process stuck in Python after a test's setup) and could not be reproduced in 7 further API-suite runs and 2 full-suite runs. `faulthandler_timeout = 180` now dumps all thread stacks if it recurs, and CI jobs have `timeout-minutes`. Root cause unknown. During F2 one full local run took 28 minutes (normally 1–3); no test exceeded the 180s stack-dump threshold and an immediate rerun took 2m44s. Also unexplained; it may be host contention, but that isn't verified. |
+| Build-time prerendering (fixed in F3) | A signed-in hydration error (React #418) existed since F1: with no session secret at build time, `getSession()` returned early, so Next prerendered the *signed-out* header into the static shell. Earlier browser tests missed it because they never did a full page load while signed in. Fixed (request-time first) and guarded by `npm run check:shell` in CI on a build made without the secret. |
 | CI on GitHub | `actionlint` passes and the job's exact steps pass in Linux containers against a fresh Postgres service. The workflow has **not** run on GitHub itself: nothing is committed or pushed yet. |

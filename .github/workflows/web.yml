@@ -37,3 +37,9 @@ jobs:
         run: npm run check:bundle
         env:
           BUNDLE_SENTINELS: ci-sentinel-session-secret-not-a-real-secret-000,sentinel-api.internal
+      # Build again WITHOUT the session secret (secrets are often runtime-only) and prove no
+      # session-dependent content was prerendered into a static shell (hydration-mismatch regression).
+      - name: Build without session secret
+        run: npm run build
+      - name: Static shell check
+        run: npm run check:shell

@@ -91,3 +91,16 @@ describe("API client", () => {
     expect(JSON.parse(calls[0][1].body as string)).toEqual({ mode: "simulated", scenario: "approve" });
   });
 });
+
+describe("getSession (request-time)", () => {
+  it("defers to request time before anything else, even with no secret configured", async () => {
+    // Regression: an early return before any request-time API let Next prerender the signed-out
+    // header into the static shell, causing a hydration mismatch for signed-in users.
+    const { connection } = await import("next/server");
+    const { getSession } = await import("./session");
+    vi.mocked(connection).mockClear();
+    vi.stubEnv("AGENTOPS_SESSION_SECRET", "");
+    expect(await getSession()).toBeNull();
+    expect(connection).toHaveBeenCalledTimes(1);
+  });
+});

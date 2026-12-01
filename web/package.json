@@ -10,7 +10,8 @@
     "gen:api": "openapi-typescript src/lib/api/openapi.json -o src/lib/api/schema.d.ts",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "check:bundle": "node scripts/check-client-bundle.mjs"
+    "check:bundle": "node scripts/check-client-bundle.mjs",
+    "check:shell": "node scripts/check-static-shell.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

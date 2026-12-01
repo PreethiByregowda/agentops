@@ -83,8 +83,34 @@
    "removed": 0,
    "unchanged": 0,
    "status": "success",
-   "synced_at": "2026-11-30T17:54:50.771686Z"
-  }
+   "synced_at": "2026-11-30T17:54:50.771686Z",
+   "activated_by": null
+  },
+  "content_hash": "a3eb2b2e85a20ad3ae86b1637d4146ddb67b12440f036285e786cda3a9ffd5ea",
+  "decisions": [
+   {
+    "decision": "approved",
+    "decided_by": "access:smoke",
+    "note": null,
+    "decided_at": "2026-11-30T17:54:50.350588Z",
+    "content_hash_prefix": "a3eb2b2e85a2",
+    "matches_current_content": true,
+    "state": "current"
+   }
+  ],
+  "syncs": [
+   {
+    "destination": "mock_crm",
+    "audience_name": "simulated_lapsed_openers_winback",
+    "added": 767,
+    "removed": 0,
+    "unchanged": 0,
+    "status": "success",
+    "synced_at": "2026-11-30T17:54:50.771686Z",
+    "activated_by": null
+   }
+  ],
+  "activation_attempts": []
  },
  "timeline": {
   "run_id": "604948be-c5fc-4082-9f16-ec723f99a5c7",

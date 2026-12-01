@@ -194,11 +194,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return schemas.CreatedRun(run_id=str(run_id), execution_mode=mode,
                                   status=orchestrator.get_run(str(run_id))["status"])
 
-    def _decide(run_id: uuid.UUID, approved: bool, body: schemas.DecisionRequest, who: Identity):
+    def _decide(run_id: uuid.UUID, approved: bool, note: str | None, expected_hash: str | None, who: Identity):
         run = load(run_id)
         api_owned(run)
         try:
-            orchestrator.decide(str(run_id), approved, by=who.principal, note=body.note)
+            orchestrator.decide(str(run_id), approved, by=who.principal, note=note, expected_hash=expected_hash)
         except orchestrator.WorkflowError as e:
             raise ApiError(409, str(e))
         events.record(str(run_id), "api", "human", "decision",
@@ -206,22 +206,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return presenter.run_detail(load(run_id))
 
     @app.post("/api/runs/{run_id}/approve", response_model=schemas.RunDetail)
-    def approve(run_id: uuid.UUID, body: schemas.DecisionRequest | None = None, who: Identity = Depends(identity)):
-        return _decide(run_id, True, body or schemas.DecisionRequest(), who)
+    def approve(run_id: uuid.UUID, body: schemas.ApproveRequest, who: Identity = Depends(identity)):
+        # Applies only to the content the reviewer saw (expected_content_hash), checked under the run lock.
+        return _decide(run_id, True, body.note, body.expected_content_hash, who)
 
     @app.post("/api/runs/{run_id}/reject", response_model=schemas.RunDetail)
-    def reject(run_id: uuid.UUID, body: schemas.DecisionRequest | None = None, who: Identity = Depends(identity)):
-        return _decide(run_id, False, body or schemas.DecisionRequest(), who)
+    def reject(run_id: uuid.UUID, body: schemas.RejectRequest, who: Identity = Depends(identity)):
+        return _decide(run_id, False, body.reason, None, who)
 
     @app.post("/api/runs/{run_id}/activate", response_model=schemas.RunDetail)
     def activate(run_id: uuid.UUID, who: Identity = Depends(identity)):
+        # The activator is the authenticated principal (recorded on the sync and in activation_attempts).
         run = load(run_id)
         api_owned(run)
         try:
-            orchestrator.activate(str(run_id), events.emitter(str(run_id)))
+            orchestrator.activate(str(run_id), events.emitter(str(run_id)), by=who.principal)
         except orchestrator.WorkflowError as e:
+            events.record(str(run_id), "api", "api", "activation", f"activation by {who.principal} refused: {e}")
             raise ApiError(409, str(e))
-        events.record(str(run_id), "api", "api", "activation", f"activation requested by {who.principal}")
+        except Exception as e:
+            log.exception("activation of %s failed", run_id)
+            events.record(str(run_id), "api", "api", "activation",
+                          f"activation by {who.principal} failed ({type(e).__name__}); rolled back")
+            raise ApiError(503, "Activation failed and was rolled back: nothing was synced. It is safe to retry.")
+        events.record(str(run_id), "api", "api", "activation", f"activated by {who.principal}")
         return presenter.run_detail(load(run_id))
 
     return app

@@ -48,6 +48,12 @@ def live_settings(**overrides):
     return dict(live_enabled=True, live_gateway_factory=lambda: ScriptedModel(s.happy_path()).gateway(), **overrides)
 
 
+def approve(c: TestClient, run_id, headers=AUTH, **extra):
+    """Approve exactly the content currently shown (F3: expected_content_hash is required)."""
+    content_hash = c.get(f"/api/runs/{run_id}").json()["content_hash"]
+    return c.post(f"/api/runs/{run_id}/approve", json={"expected_content_hash": content_hash, **extra}, headers=headers)
+
+
 def simulated(c: TestClient, scenario="approve", headers=AUTH):
     r = c.post("/api/runs", json={"mode": "simulated", "scenario": scenario}, headers=headers)
     assert r.status_code == 202, r.text
@@ -116,7 +122,7 @@ def test_simulated_run_end_to_end(ev):
     assert "validated" in summaries and "APPROVE" in summaries     # persisted orchestrator emit() events
     assert c.get(f"/api/runs/{run_id}/costs").json()["cost_basis"] == "synthetic"
 
-    run = c.post(f"/api/runs/{run_id}/approve", json={"note": "looks good"}, headers=AUTH).json()
+    run = approve(c, run_id, note="looks good").json()
     assert run["approval"]["decided_by"] == "access:tester" and run["approval"]["matches_current_content"]
     run = c.post(f"/api/runs/{run_id}/activate", headers=AUTH).json()
     gold = len(audience_ids(d.GOLD_WINBACK_SQL))
@@ -129,15 +135,15 @@ def test_simulated_run_end_to_end(ev):
 def test_decided_by_is_the_authenticated_identity(ev):
     c = client()
     run_id = simulated(c)
-    spoof = c.post(f"/api/runs/{run_id}/approve", json={"decided_by": "mallory", "note": "x"}, headers=AUTH)
+    spoof = approve(c, run_id, decided_by="mallory", note="x")
     assert spoof.status_code == 422
     assert db.q1("SELECT count(*) AS n FROM platform.approvals")["n"] == 0
-    run = c.post(f"/api/runs/{run_id}/approve", headers=AUTH2).json()
+    run = approve(c, run_id, headers=AUTH2).json()
     assert run["approval"]["decided_by"] == "access:reviewer-2"
     assert db.q1("SELECT decided_by FROM platform.approvals")["decided_by"] == "access:reviewer-2"
 
     other = simulated(c)
-    run = c.post(f"/api/runs/{other}/reject", json={"note": "not now"}, headers=AUTH).json()
+    run = c.post(f"/api/runs/{other}/reject", json={"reason": "not now"}, headers=AUTH).json()
     ev.observe(reject_status=run["status"])
     assert run["status"] == "rejected" and run["approval"]["decided_by"] == "access:tester"
     assert c.post(f"/api/runs/{other}/activate", headers=AUTH).status_code == 409
@@ -160,7 +166,7 @@ def test_no_sensitive_data_in_responses(monkeypatch, ev):
     monkeypatch.setattr(simulation, "scripts", with_probe)
     c = client()
     run_id = simulated(c)
-    c.post(f"/api/runs/{run_id}/approve", headers=AUTH)
+    approve(c, run_id)
     c.post(f"/api/runs/{run_id}/activate", headers=AUTH)
     bodies = "\n".join(c.get(p).text for p in (
         "/api/runs", f"/api/runs/{run_id}", f"/api/runs/{run_id}/timeline", f"/api/runs/{run_id}/costs", "/api/config"))
@@ -172,7 +178,14 @@ def test_no_sensitive_data_in_responses(monkeypatch, ev):
     assert first_names and all(r["email"] == "<redacted>" for r in preview["preview"])  # stored, masked
     leaked = [n for n in first_names if f'"{n}"' in bodies or f" {n} " in bodies]
     forbidden = ["@example.com", "+1-555-", '"preview"', '"messages"', '"system"', "lease_owner", "lease_expires",
-                 CODE, OTHER, hash_code(CODE), "content_hash\"", "reserved_usd", *SYSTEM_PROMPT_SNIPPETS]
+                 CODE, OTHER, hash_code(CODE), "reserved_usd", *SYSTEM_PROMPT_SNIPPETS]
+    # F3 exposes exactly one full content hash: the top-level `content_hash` of the run's *current* content
+    # (approvals must echo it). It must be the SHA-256 of content already in the response; stored approval
+    # hashes stay truncated to a 12-char prefix.
+    detail = c.get(f"/api/runs/{run_id}").json()
+    assert detail["content_hash"] == orchestrator.content_hash(orchestrator.get_run(run_id)["state"])
+    assert all(len(d["content_hash_prefix"]) == 12 for d in detail["decisions"])
+    assert bodies.count(detail["content_hash"]) == 1
     found = [f for f in forbidden if f in bodies]
     ev.observe(leaked_first_names=leaked, forbidden_found=found, bytes_checked=len(bodies))
     assert leaked == [] and found == []
@@ -190,7 +203,7 @@ def test_policy_block_reported(ev):
     ev.workflow_outcome("blocked", run["status"])
     assert run["status"] == "blocked" and "policy gate" in run["error"]
     assert any("consent" in v for v in run["policy"]["violations"])
-    assert c.post(f"/api/runs/{run_id}/approve", headers=AUTH).status_code == 409
+    assert approve(c, run_id).status_code == 409
 
 
 @pytest.mark.eval_case("API-007")
@@ -285,7 +298,8 @@ def test_execution_mode_persisted_and_immutable(ev):
     assert detail["execution_mode"] == "unknown" and detail["simulated"] is False
     assert c.get(f"/api/runs/{cli_run}/costs").json()["cost_basis"] == "unknown"
     for path in ("resume", "approve", "activate"):
-        assert c.post(f"/api/runs/{cli_run}/{path}", headers=AUTH).status_code == 409
+        body = {"expected_content_hash": "0" * 64} if path == "approve" else None
+        assert c.post(f"/api/runs/{cli_run}/{path}", json=body, headers=AUTH).status_code == 409
     ev.observe(cli_mode=detail["execution_mode"])
 
 
@@ -349,7 +363,7 @@ def test_activation_conflicts(ev):
     c = client()
     run_id = simulated(c)
     assert c.post(f"/api/runs/{run_id}/activate", headers=AUTH).status_code == 409    # not approved
-    c.post(f"/api/runs/{run_id}/approve", headers=AUTH)
+    approve(c, run_id)
     state = orchestrator.get_run(run_id)["state"]
     state["final"]["campaign"]["subject"] = "edited after approval"
     db.q("UPDATE platform.runs SET state = %s WHERE run_id = %s", (db.jsonb(state), run_id))
@@ -357,7 +371,7 @@ def test_activation_conflicts(ev):
     r = c.post(f"/api/runs/{run_id}/activate", headers=AUTH)
     assert r.status_code == 409 and "changed after approval" in r.json()["detail"]
     assert c.get(f"/api/runs/{run_id}").json()["status"] == "awaiting_approval"
-    c.post(f"/api/runs/{run_id}/approve", headers=AUTH)
+    approve(c, run_id)
     assert c.post(f"/api/runs/{run_id}/activate", headers=AUTH).status_code == 200
     second = c.post(f"/api/runs/{run_id}/activate", headers=AUTH)
     ev.observe(second_activation=second.status_code)

@@ -20,7 +20,7 @@ _local = threading.local()
 
 def _conn(attr: str, url: str) -> psycopg.Connection:
     conn = getattr(_local, attr, None)
-    if conn is None or conn.closed:
+    if conn is None or conn.closed or conn.broken:
         conn = psycopg.connect(url, autocommit=True, row_factory=dict_row)
         setattr(_local, attr, conn)
     return conn

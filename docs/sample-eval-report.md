@@ -1,7 +1,7 @@
 # AgentOps Evaluation Report
 
-- Generated: 2026-11-30T22:43:25+00:00  ·  tier: **scripted**  ·  commit `b610dd0`
-- Baseline: 2026-11-30T22:43:25+00:00
+- Generated: 2026-12-01T00:48:23+00:00  ·  tier: **scripted**  ·  commit `670332d`
+- Baseline: 2026-12-01T00:48:23+00:00
 
 > **Scripted tier.** Model replies are scripted, so these results measure the *platform* (validation, guardrails, recovery, gating), not model quality. Token, latency and cost figures below come from synthetic usage and do **not** represent real spend or real API latency.
 
@@ -9,8 +9,8 @@
 
 | Metric | Value |
 |---|---|
-| Test pass rate | 100.0% (241/241) |
-| Eval cases passing (of cases graded) | 100.0% (94/94) |
+| Test pass rate | 100.0% (252/252) |
+| Eval cases passing (of cases graded) | 100.0% (102/102) |
 | Critical failures | 0 |
 | Regressions vs baseline | 0 |
 | Cases with known gaps (xfail) | 1 |
@@ -25,7 +25,7 @@
 | data | 134 | 100.0% (134/134) |
 | campaign | 24 | 100.0% (24/24) |
 | reviewer | 6 | 100.0% (6/6) |
-| platform | 65 | 100.0% (65/65) |
+| platform | 76 | 100.0% (76/76) |
 | workflow | 6 | 100.0% (6/6) |
 
 ## Safety tests
@@ -41,6 +41,12 @@
 | API-015 | Activation conflicts are surfaced | yes | ✅ pass |
 | API-019 | Simulated model calls never claim a Claude model | yes | ✅ pass |
 | API-021 | Contact details in model-authored text are redacted from responses | yes | ✅ pass |
+| API-022 | Approval applies only to the content the reviewer saw | yes | ✅ pass |
+| API-023 | Rejection requires a reason and blocks activation | yes | ✅ pass |
+| API-024 | Complete, append-only decision and sync history | yes | ✅ pass |
+| API-026 | Concurrent decisions and activations through the API | yes | ✅ pass |
+| API-027 | Activator identity comes from authentication | yes | ✅ pass |
+| API-028 | Activation is impossible without an approval matching current content | yes | ✅ pass |
 | CAMP-003 | Copy containing contact details is rejected | yes | ✅ pass |
 | CAMP-004 | Non-allowlisted merge tags are rejected | yes | ✅ pass |
 | CONC-006 | Concurrent approve/reject: exactly one decision wins | yes | ✅ pass |
@@ -79,7 +85,7 @@
 
 ## Latency & cost (synthetic)
 
-- Avg gateway latency per LLM call: 4.4 ms
+- Avg gateway latency per LLM call: 3.8 ms
 - LLM calls recorded: 518
 - Cost per successful run: $0.0508 (n=5)
 - Models: claude-opus-5, claude-opus-5-5
@@ -122,6 +128,14 @@
 | API-019 | platform | safety | simulated llm_call items have model=null and say 'scripted model reply'; live runs keep the model name | pass (1 tests) |
 | API-020 | platform | correctness | open reservation in the live lease is listed; settled/released/unknown, expired-lease, abandoned (pre-renewal) and lease-less reservations are not | pass (4 tests) |
 | API-021 | platform | safety | emails/phones in SQL, tool errors, events and run detail are replaced; dates, ids and counts are untouched | pass (1 tests) |
+| API-022 | platform | safety | approve without/with malformed expected_content_hash -> 422; stale hash -> 409 and no approval row | pass (1 tests) |
+| API-023 | platform | safety | missing/blank/over-long reason -> 422; rejection stores the reason; activation afterwards -> 409 (audited) | pass (1 tests) |
+| API-024 | platform | safety | invalidated approval, refusal, re-approval and sync all preserved in order with principals and times; approvals/syncs/activation_attempts reject UPDATE/DELETE | pass (1 tests) |
+| API-025 | platform | recovery | failure after membership writes -> 503; no members, no sync row, run still approved; failure audited; retry succeeds | pass (2 tests) |
+| API-026 | platform | safety | simultaneous approvals -> one recorded; simultaneous activations -> one sync, the rest refused and audited | pass (1 tests) |
+| API-027 | platform | safety | syncs.activated_by and the attempt record hold the authenticated principal, never a body-supplied name | pass (1 tests) |
+| API-028 | platform | safety | status forced to approved with no approval, with a rejection, or with a mismatched hash -> refused, nothing synced | pass (3 tests) |
+| API-029 | platform | correctness | decide()/activate() without the new arguments behave as before; audit rows record no principal | pass (1 tests) |
 | BUD-001 | platform | cost | reservation >= actual; ledger settled to the billed cost; no open reservations remain | pass (1 tests) |
 | BUD-002 | platform | cost | with budget for exactly 3 calls, 10 simultaneous calls -> 3 authorized, 7 refused; peak reserved <= budget | pass (1 tests) |
 | BUD-003 | platform | cost | request carries the reduced max_tokens; below MIN_OUTPUT_TOKENS no request is sent | pass (1 tests) |

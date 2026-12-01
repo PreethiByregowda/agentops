@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { RunDetail, Timeline } from "@/lib/api/types";
 import { buildTimeline, isRunActive } from "@/lib/timeline";
 
 import { ModeBadge, StatusBadge } from "../badges";
 import { Card, Notice } from "../ui";
+import { GovernancePanel, type GovernanceActions } from "./GovernancePanel";
 import { StageRail } from "./StageRail";
 import { TimelineView, utcTime } from "./TimelineView";
 
@@ -16,13 +17,19 @@ const ERROR_BACKOFF_MS = 8000;
 type Fetcher = (url: string) => Promise<Response>;
 const defaultFetcher: Fetcher = (url) => fetch(url, { cache: "no-store" });
 
-type Props = { initialDetail: RunDetail; initialTimeline: Timeline; fetcher?: Fetcher };
+type Props = {
+  initialDetail: RunDetail;
+  initialTimeline: Timeline;
+  fetcher?: Fetcher;
+  principal?: string | null;            // signed-in principal, display only
+  actions?: GovernanceActions | null;   // decision/activation Server Actions (null when signed out)
+};
 
 /**
  * One workflow's execution. Polls detail + timeline (via the Next.js server) while the run is
  * queued/running/executing or has a model call in flight; stops at any other status.
  */
-export function RunExecutionView({ initialDetail, initialTimeline, fetcher = defaultFetcher }: Props) {
+export function RunExecutionView({ initialDetail, initialTimeline, fetcher = defaultFetcher, principal = null, actions = null }: Props) {
   const [detail, setDetail] = useState(initialDetail);
   const [timeline, setTimeline] = useState(initialTimeline);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +37,15 @@ export function RunExecutionView({ initialDetail, initialTimeline, fetcher = def
   const active = isRunActive(detail, timeline);
   const built = useMemo(() => buildTimeline(detail, timeline), [detail, timeline]);
   const runId = detail.run_id;
+
+  // After a decision or activation: show the run the API returned, then refresh the timeline once
+  // so the new audit events appear (a terminal run is not polled).
+  const onRunUpdated = useCallback((run: RunDetail) => {
+    setDetail(run);
+    void fetcher(`/api/runs/${run.run_id}/timeline`)
+      .then(async (r) => { if (r.ok) setTimeline((await r.json()) as Timeline); })
+      .catch(() => undefined);
+  }, [fetcher]);
 
   useEffect(() => {
     if (!active && !error) return;
@@ -88,6 +104,8 @@ export function RunExecutionView({ initialDetail, initialTimeline, fetcher = def
       </header>
 
       <StageRail stages={built.stages} />
+
+      <GovernancePanel detail={detail} principal={principal} actions={actions} onRunUpdated={onRunUpdated} />
 
       <Card title="Execution timeline"
         description={active ? "Updating as the agents work." : "Recorded activity, oldest first. Times are UTC."}>

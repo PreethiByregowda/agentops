@@ -22,9 +22,9 @@ python -m agentops.api.auth new reviewer-1   # mint an access code + its env ent
 | GET | `/api/whoami` | code | The caller's principal (`access:<name>`) |
 | POST | `/api/runs` | code | `{"mode":"simulated","scenario":"approve\|policy_block\|revise"}` or `{"mode":"live","goal":"..."}` → `202` |
 | POST | `/api/runs/{id}/resume` | code | Resume a `failed`/`queued` run with its persisted mode → `202` |
-| POST | `/api/runs/{id}/approve` | code | `{"note": "..."}` optional; `decided_by` = caller's identity |
-| POST | `/api/runs/{id}/reject` | code | Same as approve |
-| POST | `/api/runs/{id}/activate` | code | Sync the approved audience to `mock_crm` |
+| POST | `/api/runs/{id}/approve` | code | `{"expected_content_hash": "<64 hex>", "note"?: "..."}`: the hash from run detail `content_hash` (the content reviewed); `decided_by` = caller's identity |
+| POST | `/api/runs/{id}/reject` | code | `{"reason": "..."}` (required, 1–500 chars after trimming) |
+| POST | `/api/runs/{id}/activate` | code | No body. Sync the approved audience to `mock_crm`; the activator is the caller's identity |
 
 Error codes: `401` missing/invalid code · `403` live disabled · `404` unknown run · `409` state
 conflict (wrong status, lease held, approval invalidated, run not created via the API) · `422`
@@ -80,6 +80,28 @@ API-created live runs only (CLI runs aren't counted).
 Client IP is the socket peer. `X-Forwarded-For` is honoured **only** with
 `AGENTOPS_TRUST_PROXY=1`, which must be set only behind a proxy you control (the Next.js
 server in F1), or the per-IP limits can be spoofed.
+
+## Decisions and activation (F3)
+
+- **Approve only what you reviewed.** Run detail returns `content_hash`, the SHA-256 of the audience SQL and
+  campaign. `approve` requires it as `expected_content_hash`; the orchestrator compares it *inside the run-row
+  lock*, so if the content changed since it was reviewed the approval is refused (`409`) and nothing is recorded.
+- **Rejection needs a reason** (`reason`, 1–500 chars), stored with the decision.
+- **Activation requires** status `approved` **and** that the latest decision is an approval whose hash matches the
+  current content (checked under the lock). Otherwise `409`. If the content changed after approval, the run goes
+  back to `awaiting_approval`.
+- **Failures:** activation is one transaction against `mock_crm` (same database). Any unexpected error rolls it
+  back completely (no membership rows, no sync row) and returns `503 "Activation failed and was rolled back:
+  nothing was synced. It is safe to retry."`.
+- **Audit history in run detail** (oldest first):
+  - `decisions[]`: every approval and rejection, with `decided_by`, `decided_at`, `note`, `content_hash_prefix`,
+    `matches_current_content` and `state` (`current` | `superseded` | `invalidated`).
+  - `syncs[]`: every sync with `activated_by` (`null` for CLI / pre-F3 syncs).
+  - `activation_attempts[]`: every attempt (`succeeded` | `refused` | `failed`), by whom, when, and why.
+    Failures record only the error *class*, never raw error text.
+  The legacy `approval` / `sync` fields (latest only) remain.
+- These records are durable: written by the orchestrator, not best-effort events, and **append-only**
+  (database triggers reject `UPDATE`/`DELETE` on `approvals`, `syncs`, `activation_attempts`).
 
 ## Events and traces
 
@@ -144,5 +166,7 @@ process dies mid-run, the run stays leased for up to `LEASE_SECONDS` (15 min), t
   and request IDs.
 - **`/docs` and `/openapi.json` are public** (they describe endpoints only). The frontend's types are generated
   from a committed snapshot of this schema; `tests/test_api_contract.py` fails if the snapshot drifts.
+- **No separation of duties (demo limitation).** The same principal may create, approve and activate a run.
+  With a single demo access code anything stricter would make the flow impossible to demonstrate.
 - **Live mode is untested against the real API**: credits are deferred to F5. Live-path tests inject a
   scripted gateway.

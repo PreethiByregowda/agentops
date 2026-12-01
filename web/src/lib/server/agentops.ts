@@ -1,6 +1,8 @@
 import "server-only";
 
-import type { CreateRunRequest, CreatedRun, PublicConfig, RunDetail, RunSummary, Timeline } from "@/lib/api/types";
+import type {
+  ApproveRequest, CreateRunRequest, CreatedRun, PublicConfig, RejectRequest, RunDetail, RunSummary, Timeline,
+} from "@/lib/api/types";
 import { isRunId } from "@/lib/run-id";
 import { apiBaseUrl } from "./env";
 
@@ -85,6 +87,20 @@ export function getRun(runId: string) {
 export function getTimeline(runId: string) {
   if (!isRunId(runId)) throw new Error("invalid run id");
   return apiRequest<Timeline>(`/api/runs/${runId}/timeline`);
+}
+// Decisions and activation. The acting identity is the access code's principal, resolved by the API;
+// it is never sent in a body.
+export function approveRun(runId: string, body: ApproveRequest, accessCode: string) {
+  if (!isRunId(runId)) throw new Error("invalid run id");
+  return apiRequest<RunDetail>(`/api/runs/${runId}/approve`, { method: "POST", body, accessCode });
+}
+export function rejectRun(runId: string, body: RejectRequest, accessCode: string) {
+  if (!isRunId(runId)) throw new Error("invalid run id");
+  return apiRequest<RunDetail>(`/api/runs/${runId}/reject`, { method: "POST", body, accessCode });
+}
+export function activateRun(runId: string, accessCode: string) {
+  if (!isRunId(runId)) throw new Error("invalid run id");
+  return apiRequest<RunDetail>(`/api/runs/${runId}/activate`, { method: "POST", accessCode });
 }
 export const whoAmI = (accessCode: string) =>
   apiRequest<{ principal: string }>("/api/whoami", { accessCode });

@@ -196,6 +196,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActivationAttempt */
+        ActivationAttempt: {
+            /**
+             * Attempted At
+             * Format: date-time
+             */
+            attempted_at: string;
+            /** Attempted By */
+            attempted_by: string | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "succeeded" | "refused" | "failed";
+            /** Reason */
+            reason: string | null;
+        };
         /** AgentCost */
         AgentCost: {
             /** Agent */
@@ -228,6 +245,13 @@ export interface components {
             matches_current_content: boolean;
             /** Note */
             note: string | null;
+        };
+        /** ApproveRequest */
+        ApproveRequest: {
+            /** Expected Content Hash */
+            expected_content_hash: string;
+            /** Note */
+            note?: string | null;
         };
         /** Audience */
         Audience: {
@@ -307,10 +331,28 @@ export interface components {
             /** Status */
             status: string;
         };
-        /** DecisionRequest */
-        DecisionRequest: {
+        /** Decision */
+        Decision: {
+            /** Content Hash Prefix */
+            content_hash_prefix: string;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Decided By */
+            decided_by: string;
+            /** Decision */
+            decision: string;
+            /** Matches Current Content */
+            matches_current_content: boolean;
             /** Note */
-            note?: string | null;
+            note: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "current" | "superseded" | "invalidated";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -372,6 +414,11 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** RejectRequest */
+        RejectRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** Review */
         Review: {
             /** Decision */
@@ -385,6 +432,8 @@ export interface components {
         };
         /** RunDetail */
         RunDetail: {
+            /** Activation Attempts */
+            activation_attempts: components["schemas"]["ActivationAttempt"][];
             approval: components["schemas"]["Approval"] | null;
             audience: components["schemas"]["Audience"] | null;
             /** Billed Usd */
@@ -395,6 +444,8 @@ export interface components {
             campaigns: components["schemas"]["Campaign"][];
             /** Committed Usd */
             committed_usd: number;
+            /** Content Hash */
+            content_hash: string | null;
             /**
              * Created At
              * Format: date-time
@@ -402,6 +453,8 @@ export interface components {
             created_at: string;
             /** Created By */
             created_by: string | null;
+            /** Decisions */
+            decisions: components["schemas"]["Decision"][];
             /** Error */
             error: string | null;
             /** Executing */
@@ -428,6 +481,8 @@ export interface components {
             /** Status */
             status: string;
             sync: components["schemas"]["Sync"] | null;
+            /** Syncs */
+            syncs: components["schemas"]["Sync"][];
             /**
              * Updated At
              * Format: date-time
@@ -466,6 +521,8 @@ export interface components {
         };
         /** Sync */
         Sync: {
+            /** Activated By */
+            activated_by?: string | null;
             /** Added */
             added: number;
             /** Audience Name */
@@ -753,9 +810,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionRequest"] | null;
+                "application/json": components["schemas"]["ApproveRequest"];
             };
         };
         responses: {
@@ -819,9 +876,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionRequest"] | null;
+                "application/json": components["schemas"]["RejectRequest"];
             };
         };
         responses: {

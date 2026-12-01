@@ -65,6 +65,11 @@ The gateway owns retries (`max_retries=0` on the SDK), so every attempt is visib
 | **Advisory lock** per (audience, destination) | Syncs of the same audience from different runs serialize, so diffs stay consistent | CONC-003 |
 | Per-thread DB connections | Concurrent workflows never share a session or transaction | CONC-001, PLAT-011 |
 
+Activation is **atomic**: membership changes, the sync row and the success audit record commit together or
+not at all. An unexpected failure rolls everything back and is audited as a `failed` attempt; retrying is safe
+(API-025, which injects a failure *after* membership rows are written). Duplicate and concurrent activations are
+refused and audited (API-026, CONC-002).
+
 Activation is **idempotent**: membership is a diff (re-running a sync after a crash adds 0), inserts are
 `ON CONFLICT DO NOTHING`, and an already-activated run refuses a second activation (PLAT-006).
 

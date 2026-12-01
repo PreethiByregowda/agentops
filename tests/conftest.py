@@ -22,7 +22,7 @@ from agentops import db  # noqa: E402
 from evals.dataset import CASES  # noqa: E402
 from evals.framework import EvalRecorder, run_metrics  # noqa: E402
 
-PLATFORM_TABLES = ["platform.run_events", "platform.budget_reservations", "platform.llm_attempts", "platform.syncs", "platform.audience_members", "platform.approvals",
+PLATFORM_TABLES = ["platform.activation_attempts", "platform.run_events", "platform.budget_reservations", "platform.llm_attempts", "platform.syncs", "platform.audience_members", "platform.approvals",
                    "platform.agent_checkpoints", "platform.tool_calls", "platform.llm_calls", "platform.runs"]
 RESULTS_DIR = ROOT / "evals" / "results"
 _records: list[dict] = []

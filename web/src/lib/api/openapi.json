@@ -1,6 +1,55 @@
 {
   "components": {
     "schemas": {
+      "ActivationAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "attempted_at": {
+            "format": "date-time",
+            "title": "Attempted At",
+            "type": "string"
+          },
+          "attempted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempted By"
+          },
+          "outcome": {
+            "enum": [
+              "succeeded",
+              "refused",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "attempted_by",
+          "outcome",
+          "reason",
+          "attempted_at"
+        ],
+        "title": "ActivationAttempt",
+        "type": "object"
+      },
       "AgentCost": {
         "additionalProperties": false,
         "properties": {
@@ -85,6 +134,33 @@
           "matches_current_content"
         ],
         "title": "Approval",
+        "type": "object"
+      },
+      "ApproveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Content Hash",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "expected_content_hash"
+        ],
+        "title": "ApproveRequest",
         "type": "object"
       },
       "Audience": {
@@ -302,13 +378,33 @@
         "title": "CreatedRun",
         "type": "object"
       },
-      "DecisionRequest": {
+      "Decision": {
         "additionalProperties": false,
         "properties": {
+          "content_hash_prefix": {
+            "title": "Content Hash Prefix",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "decided_by": {
+            "title": "Decided By",
+            "type": "string"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          },
+          "matches_current_content": {
+            "title": "Matches Current Content",
+            "type": "boolean"
+          },
           "note": {
             "anyOf": [
               {
-                "maxLength": 500,
                 "type": "string"
               },
               {
@@ -316,9 +412,27 @@
               }
             ],
             "title": "Note"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "superseded",
+              "invalidated"
+            ],
+            "title": "State",
+            "type": "string"
           }
         },
-        "title": "DecisionRequest",
+        "required": [
+          "decision",
+          "decided_by",
+          "note",
+          "decided_at",
+          "content_hash_prefix",
+          "matches_current_content",
+          "state"
+        ],
+        "title": "Decision",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -478,6 +592,22 @@
         "title": "PublicConfig",
         "type": "object"
       },
+      "RejectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RejectRequest",
+        "type": "object"
+      },
       "Review": {
         "additionalProperties": false,
         "properties": {
@@ -513,6 +643,13 @@
       "RunDetail": {
         "additionalProperties": false,
         "properties": {
+          "activation_attempts": {
+            "items": {
+              "$ref": "#/components/schemas/ActivationAttempt"
+            },
+            "title": "Activation Attempts",
+            "type": "array"
+          },
           "approval": {
             "anyOf": [
               {
@@ -552,6 +689,17 @@
             "title": "Committed Usd",
             "type": "number"
           },
+          "content_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Hash"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -567,6 +715,13 @@
               }
             ],
             "title": "Created By"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "title": "Decisions",
+            "type": "array"
           },
           "error": {
             "anyOf": [
@@ -672,6 +827,13 @@
               }
             ]
           },
+          "syncs": {
+            "items": {
+              "$ref": "#/components/schemas/Sync"
+            },
+            "title": "Syncs",
+            "type": "array"
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -700,7 +862,11 @@
           "reviews",
           "policy",
           "approval",
-          "sync"
+          "sync",
+          "content_hash",
+          "decisions",
+          "syncs",
+          "activation_attempts"
         ],
         "title": "RunDetail",
         "type": "object"
@@ -776,6 +942,17 @@
       "Sync": {
         "additionalProperties": false,
         "properties": {
+          "activated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activated By"
+          },
           "added": {
             "title": "Added",
             "type": "integer"
@@ -1342,18 +1519,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/DecisionRequest"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "Body"
+                "$ref": "#/components/schemas/ApproveRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -1439,18 +1609,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/DecisionRequest"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "Body"
+                "$ref": "#/components/schemas/RejectRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {

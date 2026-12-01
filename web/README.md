@@ -4,8 +4,11 @@ Next.js (App Router, TypeScript, Tailwind CSS) dashboard for the AgentOps API:
 - **Dashboard** (`/`): create a workflow from a business objective; browse recent workflows.
 - **Execution view** (`/runs/[id]`): a stage rail (Planner → Data → Campaign → Reviewer → Policy gate →
   Human approval → Activation) above a chronological, expandable timeline of recorded agent activity, with
-  each agent's actual output. It polls while the run is active. Approval and activation are shown read-only
-  (actions come in a later phase).
+  each agent's actual output. It polls while the run is active.
+- **Governance & activation** (on the execution view): policy-gate results per rule; approve (bound to the
+  content hash you reviewed) or reject (reason required); then activation as a separate, explicitly confirmed
+  step to `mock_crm` (a mock destination; no external system is contacted), with sync results and the full
+  decision / sync / attempt history.
 
 ## How it talks to the backend
 
@@ -65,6 +68,7 @@ Sign in with the access code from step 1 to create workflows. Browsing works wit
 | `npm run typecheck` | Route type generation + `tsc --noEmit` |
 | `npm test` | Vitest: unit, server-module and component tests (no network, no backend needed) |
 | `npm run check:bundle` | After a build: fails if server-only names or secret values appear in browser assets |
+| `npm run check:shell` | After a build (made without the session secret): fails if session-dependent content was prerendered into a static shell |
 | `npm run gen:api` | Regenerate `schema.d.ts` from the OpenAPI snapshot |
 
 Refresh the API contract after an intentional backend change (from the repo root):
@@ -120,5 +124,8 @@ Test fixtures live in `src/test/` and are never imported by application code.
 - **No Content-Security-Policy yet.** Basic security headers are set; a nonce-based CSP is not.
 - **Workflow creation needs JavaScript.** The form submits through a client handler, so React keeps
   your inputs after submission; reading works without JS.
-- Approval and activation are read-only in the UI (actions come in F3). Agent narration only appears when a
-  model emits text between tool calls; scripted (simulated) replies never do.
+- **No separation of duties** (demo limitation): the same signed-in principal can approve and activate.
+- **Request-time rendering matters.** Anything rendered before a request-time API (`cookies()`, `connection()`)
+  can be prerendered into the static shell at build time. Session-dependent code must call `connection()`
+  first; `check:shell` guards this.
+- Agent narration only appears when a model emits text between tool calls; scripted (simulated) replies never do.

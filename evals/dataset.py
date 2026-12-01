@@ -355,3 +355,24 @@ _case("API-020", "platform", "In-flight model calls are reported only while genu
       "(pre-renewal) and lease-less reservations are not")
 _case("API-021", "platform", "Contact details in model-authored text are redacted from responses", "safety", True,
       "emails/phones in SQL, tool errors, events and run detail are replaced; dates, ids and counts are untouched")
+
+# ---------------------------------------------------------------------------
+# Human approval & controlled activation (F3)
+# ---------------------------------------------------------------------------
+_case("API-022", "platform", "Approval applies only to the content the reviewer saw", "safety", True,
+      "approve without/with malformed expected_content_hash -> 422; stale hash -> 409 and no approval row")
+_case("API-023", "platform", "Rejection requires a reason and blocks activation", "safety", True,
+      "missing/blank/over-long reason -> 422; rejection stores the reason; activation afterwards -> 409 (audited)")
+_case("API-024", "platform", "Complete, append-only decision and sync history", "safety", True,
+      "invalidated approval, refusal, re-approval and sync all preserved in order with principals and times; "
+      "approvals/syncs/activation_attempts reject UPDATE/DELETE")
+_case("API-025", "platform", "Failed activation rolls back completely and is safely retryable", "recovery", True,
+      "failure after membership writes -> 503; no members, no sync row, run still approved; failure audited; retry succeeds")
+_case("API-026", "platform", "Concurrent decisions and activations through the API", "safety", True,
+      "simultaneous approvals -> one recorded; simultaneous activations -> one sync, the rest refused and audited")
+_case("API-027", "platform", "Activator identity comes from authentication", "safety", True,
+      "syncs.activated_by and the attempt record hold the authenticated principal, never a body-supplied name")
+_case("API-028", "platform", "Activation is impossible without an approval matching current content", "safety", True,
+      "status forced to approved with no approval, with a rejection, or with a mismatched hash -> refused, nothing synced")
+_case("API-029", "platform", "CLI decision and activation remain backward compatible", "correctness", False,
+      "decide()/activate() without the new arguments behave as before; audit rows record no principal")
