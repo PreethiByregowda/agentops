@@ -9,6 +9,8 @@ content-bound human approval, audited activation and end-to-end observability, b
 > AgentOps is an independent portfolio project. Its customer data is synthetic, and its only destination
 > (`mock_crm`) is simulated inside its own database: no external marketing system is ever contacted.
 
+![AgentOps dashboard: start a simulated workflow, platform limits, and recent workflows by status](docs/images/dashboard.png)
+
 ---
 
 ## Why this exists
@@ -65,8 +67,26 @@ flowchart LR
 When an agent's output fails validation, the platform returns it to the agent as a tool error and the agent
 corrects itself.
 
-<!-- Screenshot (to add): docs/images/run-governance.png — /runs/[id] for an approved run, showing the stage
-     rail and the Governance & activation panel with the activation confirmation open. Real capture only. -->
+![Run view after activation: simulated-execution notice, stage rail, policy results, the in-force approval bound to a content hash, and the mock_crm sync result with its audit record](docs/images/governance-activation.png)
+
+<sub>An activated simulated run. The sync reports +0 / −0 / 758 unchanged because `mock_crm` already held this
+audience: activation is an idempotent diff, and it records exactly what changed.</sub>
+
+## Demo
+
+All screenshots are real captures of the app running locally in **simulated mode**: agent replies are
+scripted fixtures, costs are synthetic, and the warehouse is generated data. Everything else (SQL guardrails,
+validation, the policy gate, approvals, activation and the audit trail) ran for real.
+
+To try it yourself, follow [Getting started](#getting-started), sign in, and run each scenario:
+
+| Scenario | What it shows |
+|---|---|
+| **Approved path** | All four agents, a passed policy gate, then human approval and a confirmed activation to `mock_crm` |
+| **Revision loop** | The reviewer requests a revision, the campaign agent rewrites the copy, and the reviewer approves |
+| **Governance block** | The reviewer approves, but the deterministic policy gate blocks the audience on consent and unsubscribes |
+
+<!-- Demo video: unlisted YouTube link + thumbnail go here after the recording is reviewed. -->
 
 ## Architecture
 
@@ -196,8 +216,10 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Reliability](docs/RELIABIL
   results, and the full decision, sync and activation-attempt history. Simulated runs and synthetic costs are
   always labeled as such.
 
+![Execution timeline: planner output, then the data agent inspecting the schema and running a read-only SQL query (details expanded), the submitted audience, and the platform's validation](docs/images/execution-timeline.png)
+
 ### Automated evaluations
-- 106 cataloged evaluation cases (planner, data, campaign, reviewer, platform, budget, retries, SQL security,
+- 107 cataloged evaluation cases (planner, data, campaign, reviewer, platform, budget, retries, SQL security,
   concurrency, API) bound to pytest tests, with a JSON + Markdown report and a **regression gate** against a
   committed baseline. See the [sample report](docs/sample-eval-report.md).
 - Critical safeguards were mutation-tested: each was disabled in turn and a test had to fail.
@@ -311,9 +333,9 @@ The test suite needs the Docker database running; it creates and resets its own 
 
 | Suite | What it checks | Runs |
 |---|---|---|
-| **Scripted evals** (deterministic) | 252 pytest tests over 106 cataloged cases: agent output validation, end-to-end workflow, PII, approvals, budgets and ledger, retries, adversarial SQL against both security layers, concurrency (leases, fencing, concurrent approvals and activations), HTTP API (auth, identity, allowlists, rate limits, daily cap), timeline, audited activation, API contract | Every push and PR |
+| **Scripted evals** (deterministic) | 253 pytest tests over 107 cataloged cases: agent output validation, end-to-end workflow, PII, approvals, budgets and ledger, retries, adversarial SQL against both security layers, concurrency (leases, fencing, concurrent approvals and activations), HTTP API (auth, identity, allowlists, rate limits, daily cap), timeline, audited activation, API contract | Every push and PR |
 | **Regression gate** | Fails on any critical failure, or any test that passed in the committed baseline and now fails | Every push and PR |
-| **Frontend** | ESLint, TypeScript, 81 Vitest tests (Server Actions, session sealing, components, timeline, governance), production build, client-bundle secret scan, static-shell check | Every push and PR |
+| **Frontend** | ESLint, TypeScript, 82 Vitest tests (Server Actions, session sealing, components, timeline, governance), production build, client-bundle secret scan, static-shell check, full-page production checks (signed in and out, against a stub API) | Every push and PR |
 | **Live evals** (real Claude) | Model quality against the real API | **Opt-in** (`AGENTOPS_LIVE=1`, manual CI dispatch). **Never executed yet**; skipped by default |
 
 "Scripted" means the model is replaced with fixtures that drive specific behaviors (good output, invalid output,
