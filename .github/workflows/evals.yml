@@ -11,6 +11,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   scripted:
     name: Scripted evals (deterministic, no API calls)

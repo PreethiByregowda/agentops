@@ -75,6 +75,9 @@ Phase 2.2 findings fixed here:
   all come from the authenticated principal (API-004, API-027).
 - **Durable, append-only audit.** Decisions, syncs and every activation attempt (succeeded/refused/failed) are
   written by the orchestrator in the database, and triggers reject `UPDATE`/`DELETE` on those tables (API-024).
+  This is application-level protection: it stops application code and ordinary SQL from rewriting history.
+  It does not cover `TRUNCATE` (left open for the test harness), and a superuser or table owner can disable the
+  triggers. See *Platform database role* under residual risks.
 
 - Agents have **no write tools**. Activation is a platform stage that runs only after a
   human decision.
@@ -125,5 +128,6 @@ See [API.md](API.md). In short:
 | Shared client IP behind the web server | FastAPI sees all browser traffic as the Next.js server's IP, so per-IP limits become global. In particular, 10 wrong codes from anyone lock out sign-in for everyone for 10 minutes. Fix: forward a verified client IP and enable `AGENTOPS_TRUST_PROXY` (deployment decision; not enabled). |
 | No Content-Security-Policy | The web app sets basic security headers but no nonce-based CSP yet. |
 | No separation of duties | One principal can create, approve and activate the same run (a deliberate demo choice: there is one demo access code). A production deployment should require a different approver and/or activator. |
+| Platform database role | The application connects as the local development superuser (`agentops`, the Docker `POSTGRES_USER`), which owns the platform tables. Audit triggers therefore protect against application-level changes, not against that role: it can `TRUNCATE` the audit tables (not covered by the triggers) or disable the triggers. Mitigation path: a dedicated non-superuser application role with only `INSERT`/`SELECT` on audit tables, separate from the migration/owner role. |
 | Audit durability needs the database | A failed activation is audited after its rollback; if the database itself is unreachable, that audit write can fail too (logged, never masking the original error). |
 | Single tenant | One `agent_readonly` role for everything. Multi-tenant isolation (RLS or per-tenant roles) isn't built. |

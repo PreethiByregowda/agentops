@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: agentops
       POSTGRES_DB: agentops
     ports:
-      - "5433:5432"   # 5433 on the host to avoid clashing with a local Postgres
+      - "127.0.0.1:5433:5432"   # localhost only; 5433 avoids clashing with a local Postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
