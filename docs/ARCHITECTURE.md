@@ -1,9 +1,9 @@
 # AgentOps architecture
 
-AgentOps runs a four-agent marketing workflow on a customer's data and activates the result
-to a destination, the way a reverse-ETL platform syncs warehouse audiences to business tools.
-The agents are deliberately thin. Almost all of the code is the **platform** underneath them:
-budgets, guardrails, retries, recovery, approvals and audit.
+AgentOps is a platform for running AI agents that take actions on business data. It is demonstrated
+with a four-agent customer data activation workflow, which works the way a reverse-ETL platform syncs
+warehouse audiences to business tools. The agents are deliberately thin. Almost all of the code is the
+**platform** underneath them: budgets, guardrails, retries, recovery, approvals and audit.
 
 ## Workflow
 

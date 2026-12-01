@@ -1,13 +1,15 @@
 # AgentOps
 
-**Multi-agent AI orchestration and governance platform**: durable workflows, a deterministic policy gate,
-content-bound human approval, audited activation and end-to-end observability, built on PostgreSQL.
+**Infrastructure for AI agents that take actions on business data**: durable execution, LLM budget enforcement,
+read-only data access, deterministic policy, human approval bound to the exact content reviewed, and an audit
+trail. Built on PostgreSQL and demonstrated with a customer data activation workflow.
 
 [![evals](https://github.com/PreethiByregowda/agentops/actions/workflows/evals.yml/badge.svg)](https://github.com/PreethiByregowda/agentops/actions/workflows/evals.yml)
 [![web](https://github.com/PreethiByregowda/agentops/actions/workflows/web.yml/badge.svg)](https://github.com/PreethiByregowda/agentops/actions/workflows/web.yml)
 
-> AgentOps is an independent portfolio project. Its customer data is synthetic, and its only destination
-> (`mock_crm`) is simulated inside its own database: no external marketing system is ever contacted.
+> AgentOps is an independent portfolio project. It is not used at, and contains no code or data from, my
+> employer. Its customer data is synthetic, and its only destination (`mock_crm`) is simulated inside its own
+> database: no external marketing system is ever contacted.
 
 ![AgentOps dashboard: start a simulated workflow, platform limits, and recent workflows by status](docs/images/dashboard.png)
 
@@ -15,24 +17,40 @@ content-bound human approval, audited activation and end-to-end observability, b
 
 ## Why this exists
 
-Letting LLM agents act on business data is mostly a platform problem, not a prompting problem. An agent that
-writes SQL against a warehouse and produces an audience for a marketing system needs the same guarantees as any
-other production pipeline, plus a few that are specific to models:
+Most AI systems produce outputs: a prediction, a summary, a draft. Agents increasingly take **actions**: they
+query warehouses, choose customers, and push data into other systems. That changes the engineering problem. The
+hard parts stop being the model and become the platform around it.
 
-- **Durability.** Multi-step agent runs fail mid-way (timeouts, rate limits, crashes). They should resume where
-  they stopped, without repeating or double-billing completed work.
-- **Bounded cost.** A model call should never be sent unless the run can pay for its worst case.
-- **Least privilege.** Model-generated SQL is untrusted input. It must not be able to write, escalate, or reach
-  platform data, and personal data should not flow back into the model.
-- **Governance.** An agent's opinion is not a policy. Consent and unsubscribe rules must be enforced
-  deterministically, and a person must approve exactly what gets activated.
-- **Accountability.** Every decision, sync and activation attempt needs a durable, append-only record of who
-  did what, to which content, and when.
-- **Observability.** Operators need to see what each agent did, what it cost, and why a run stopped.
+AgentOps applies platform engineering principles to agentic systems. The design is informed by experience
+building and operating AI data infrastructure, particularly around reliability, validation, observability, and
+cost. Agent output is treated like untrusted incoming data: it is validated, constrained and audited before
+anything acts on it.
 
-In AgentOps, the four agents are deliberately thin. Most of the code is the platform underneath them.
+An agent that acts on business data needs the guarantees of any production pipeline, plus a few that are
+specific to models:
 
-## Demo workflow: customer win-back campaign
+- **Durable execution.** Multi-step runs fail midway (timeouts, rate limits, crashes). They resume from
+  checkpoints without repeating or double-billing completed work.
+- **Bounded cost.** No model call is sent unless the run's budget covers its worst case; retries are owned and
+  recorded by the platform.
+- **Least-privilege data access.** Model-generated SQL is untrusted: it runs read-only, can't reach platform
+  data, and personal data is masked before it returns to the model.
+- **Deterministic policy.** An agent's opinion is not a policy. Consent and unsubscribe rules are enforced in
+  code, and they override the reviewing agent.
+- **Human approval of exactly what was reviewed.** An approval is bound to a hash of the content the person
+  saw; if the content changes, the approval no longer counts.
+- **Accountability and observability.** Every model call, tool call, decision and activation attempt is
+  recorded: who did what, to which content, when, and at what cost.
+- **Evidence, not claims.** A deterministic evaluation suite with a regression gate runs on every change.
+
+The agents are deliberately simple. The platform underneath them is the engineering contribution.
+
+## Demonstration use case: customer data activation
+
+To exercise the platform, AgentOps needs a realistic workflow where agents take consequential actions. Customer
+data activation fits: an audience is pushed to a downstream system (here, the simulated `mock_crm`), so mistakes
+would mean messaging people without consent, leaking personal data, or overspending. It's a test case for the
+platform, not the product.
 
 The built-in scenario takes a business objective, *"Win back customers who stopped ordering but still engage
 with our emails"*, through four agents, a policy gate and a person:
@@ -159,11 +177,7 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Reliability](docs/RELIABIL
 
 ## Key capabilities
 
-### Multi-agent orchestration
-- Four agents with typed tools (`describe_schema`, `run_sql`, `submit_audience`, `get_audience_profile`,
-  `submit_campaign`, `run_policy_checks`, `submit_review`). Each submission is validated by the platform, and
-  invalid output goes back to the agent as an error to correct.
-- Fixed stage order in code, with one reviewer-driven revision loop.
+The agents are deliberately simple; these are the platform capabilities that make their actions safe.
 
 ### Durable execution and recovery
 - Every agent turn is checkpointed. A failed run resumes at the first incomplete stage and, within it, at the
@@ -171,19 +185,7 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Reliability](docs/RELIABIL
 - **Execution leases with fencing**: only one worker executes a run at a time, an expired lease can be taken
   over, and a superseded worker cannot write run state.
 
-### SQL safety and data access
-- **Static policy**: a Postgres-aware lexer (comments, dollar-quoting, `E''` escapes, quoted identifiers)
-  enforces a single `SELECT`/`WITH` statement with no writes, no dangerous functions and no platform or
-  catalog schemas. Every denial is audited.
-- **Database boundary** (holds even with the static policy bypassed): the `agent_readonly` role, a read-only
-  transaction that is always rolled back, a statement timeout, and a single prepared statement.
-
-### PII protection
-- Query results mask `email` and `phone` before they reach the model; the campaign agent sees aggregates only.
-- Campaign copy containing email addresses or phone-like patterns is rejected.
-- API responses pass through field allowlists and email/phone redaction.
-
-### Model gateway, budgets and retries
+### LLM budgets and retries
 - The gateway is the only path to the model. Before sending, it **reserves the worst-case cost** against the
   run's budget under a row lock, lowers `max_tokens` to fit, or refuses the call. Afterwards it settles the
   actual cost, and flags overruns.
@@ -192,8 +194,20 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Reliability](docs/RELIABIL
 - Usage and cost per call (tokens, latency, served model, attempts), prompt caching and server-side
   refusal fallback.
 
-### Policy review and human approval
+### Read-only data access and PII protection
+- **Static policy**: a Postgres-aware lexer (comments, dollar-quoting, `E''` escapes, quoted identifiers)
+  enforces a single `SELECT`/`WITH` statement with no writes, no dangerous functions and no platform or
+  catalog schemas. Every denial is audited.
+- **Database boundary** (holds even with the static policy bypassed): the `agent_readonly` role, a read-only
+  transaction that is always rolled back, a statement timeout, and a single prepared statement.
+- Query results mask `email` and `phone` before they reach the model; the campaign agent sees aggregates only.
+- Campaign copy containing email addresses or phone-like patterns is rejected.
+- API responses pass through field allowlists and email/phone redaction.
+
+### Deterministic policy enforcement
 - Deterministic policy gate (marketing consent, email unsubscribes, PII in copy) that overrides the reviewer.
+
+### Human approval bound to reviewed content
 - **Content-bound approval**: approving requires the hash of the content that was reviewed, checked inside the
   run-row lock. If the audience or campaign changed, the approval is refused and nothing is recorded.
 - Rejection requires a reason. Identity always comes from the authenticated principal, never the request body.
@@ -218,11 +232,18 @@ More detail: [Architecture](docs/ARCHITECTURE.md) · [Reliability](docs/RELIABIL
 
 ![Execution timeline: planner output, then the data agent inspecting the schema and running a read-only SQL query (details expanded), the submitted audience, and the platform's validation](docs/images/execution-timeline.png)
 
-### Automated evaluations
+### Automated evaluations and regression testing
 - 107 cataloged evaluation cases (planner, data, campaign, reviewer, platform, budget, retries, SQL security,
   concurrency, API) bound to pytest tests, with a JSON + Markdown report and a **regression gate** against a
   committed baseline. See the [sample report](docs/sample-eval-report.md).
 - Critical safeguards were mutation-tested: each was disabled in turn and a test had to fail.
+
+### Multi-agent orchestration, deliberately simple
+- The agents are intentionally thin: their outputs are validated by the platform like any untrusted input.
+- Four agents with typed tools (`describe_schema`, `run_sql`, `submit_audience`, `get_audience_profile`,
+  `submit_campaign`, `run_policy_checks`, `submit_review`). Each submission is validated by the platform, and
+  invalid output goes back to the agent as an error to correct.
+- Fixed stage order in code, with one reviewer-driven revision loop.
 
 ## Technology stack
 
